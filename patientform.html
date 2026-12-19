@@ -389,7 +389,8 @@ async function submitForm(){
     if (res.status === 'success') {
         window.location.href = 'dashboard.html';
     } else {
-        alert(res.message || 'Failed to save profile. Please try again.');
+        var errors = res.errors ? Object.values(res.errors) : [];
+        alert(errors.length ? errors.join('\n') : (res.message || 'Failed to save profile. Please try again.'));
     }
 }
 </script>
