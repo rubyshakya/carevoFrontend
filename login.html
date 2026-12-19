@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login - CAREVO</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="js/carevo-api.js"></script>
+<style>
+:root {
+    --primary-gradient: linear-gradient(135deg, #06b6d4 0%, #10b981 100%);
+    --accent-color: #0891b2;
+    --accent-dark: #0e7490;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+    background: var(--primary-gradient);
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* ===== World Map Background with Nepal Highlighted ===== */
+.world-map-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    opacity: 0.1;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1400 700'%3E%3C!-- World Map Continents --%3E%3Cpath d='M200,150 L250,140 L280,160 L300,155 L320,170 L340,165 L360,180 L340,200 L320,210 L300,205 L280,220 L260,215 L240,230 L220,220 L200,210 Z' fill='white' opacity='0.3'/%3E%3Cpath d='M450,200 L500,190 L530,210 L550,200 L580,220 L600,210 L620,230 L600,250 L580,260 L550,255 L530,270 L510,265 L490,280 L470,270 L450,260 Z' fill='white' opacity='0.3'/%3E%3Cpath d='M700,250 L750,240 L780,260 L800,255 L830,275 L810,290 L790,300 L770,295 L750,310 L730,305 L710,320 L690,310 L680,295 Z' fill='white' opacity='0.3'/%3E%3Cpath d='M200,350 L250,340 L280,360 L300,350 L320,370 L340,360 L360,380 L340,400 L320,410 L300,405 L280,420 L260,415 L240,430 L220,420 L200,410 Z' fill='white' opacity='0.3'/%3E%3Cpath d='M900,200 L950,190 L980,210 L1000,200 L1020,220 L1000,240 L980,250 L960,245 L940,260 L920,255 L900,270 L880,260 Z' fill='white' opacity='0.3'/%3E%3C!-- Nepal Highlighted --%3E%3Cpath d='M950,280 L965,275 L975,282 L982,278 L988,285 L985,292 L978,297 L970,295 L962,300 L955,295 L952,288 Z' fill='%2310b981' opacity='0.6' stroke='%2310b981' stroke-width='1.5'/%3E%3Ccircle cx='970' cy='288' r='2.5' fill='%2310b981' opacity='0.8'/%3E%3C/svg%3E");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+/* ===== Animated Bubbles Background ===== */
+.background-animation {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.bubble {
+    position: absolute;
+    bottom: -100px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 50%;
+    opacity: 0.6;
+    animation: rise 15s infinite ease-in;
+}
+
+.bubble:nth-child(1) {
+    width: 80px;
+    height: 80px;
+    left: 10%;
+    animation-duration: 12s;
+    animation-delay: 0s;
+}
+
+.bubble:nth-child(2) {
+    width: 60px;
+    height: 60px;
+    left: 20%;
+    animation-duration: 10s;
+    animation-delay: 2s;
+}
+
+.bubble:nth-child(3) {
+    width: 100px;
+    height: 100px;
+    left: 35%;
+    animation-duration: 14s;
+    animation-delay: 4s;
+}
+
+.bubble:nth-child(4) {
+    width: 70px;
+    height: 70px;
+    left: 50%;
+    animation-duration: 11s;
+    animation-delay: 0s;
+}
+
+.bubble:nth-child(5) {
+    width: 90px;
+    height: 90px;
+    left: 65%;
+    animation-duration: 13s;
+    animation-delay: 3s;
+}
+
+.bubble:nth-child(6) {
+    width: 75px;
+    height: 75px;
+    left: 80%;
+    animation-duration: 12s;
+    animation-delay: 5s;
+}
+
+.bubble:nth-child(7) {
+    width: 85px;
+    height: 85px;
+    left: 90%;
+    animation-duration: 10s;
+    animation-delay: 1s;
+}
+
+@keyframes rise {
+    0% {
+        bottom: -100px;
+        transform: translateX(0);
+    }
+    50% {
+        transform: translateX(100px);
+    }
+    100% {
+        bottom: 110vh;
+        transform: translateX(-100px);
+    }
+}
+
+.gradient-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.2;
+    animation: float 25s infinite ease-in-out;
+}
+
+.orb-1 {
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(6, 182, 212, 0.4) 0%, transparent 70%);
+    top: -10%;
+    left: -10%;
+    animation-delay: 0s;
+}
+
+.orb-2 {
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.4) 0%, transparent 70%);
+    top: 50%;
+    right: -10%;
+    animation-delay: 8s;
+}
+
+.orb-3 {
+    width: 450px;
+    height: 450px;
+    background: radial-gradient(circle, rgba(20, 184, 166, 0.3) 0%, transparent 70%);
+    bottom: -15%;
+    left: 40%;
+    animation-delay: 15s;
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translate(0, 0) scale(1);
+    }
+    33% {
+        transform: translate(30px, -30px) scale(1.05);
+    }
+    66% {
+        transform: translate(-30px, 30px) scale(0.95);
+    }
+}
+
+/* ===== CAREVO TOPNAV ===== */
+#topnav {
+    width: 1390px;
+    height: 90px;
+    background: aliceblue;
+    border-radius: 12px;
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 36px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+
+.logo { margin: 0; font-size: 28px; font-weight: 700; }
+.logo span { color: #3a2a99; }
+
+.navlinks { list-style: none; display: flex; gap: 36px; margin: 0; padding: 0; }
+.navlinks li { position: relative; cursor: pointer; }
+.navlinks li a { font-size: 16px; color: #222; text-decoration: none; transition: color 0.3s; }
+.navlinks li::after { content: ''; position: absolute; left: 0; bottom: -4px; width: 0; height: 3px; background: #6ac3ff; transition: width 0.3s; }
+.navlinks li:hover::after { width: 100%; }
+.navlinks li:hover a { color: #3a2a99; }
+
+.navbtns { display: flex; gap: 12px; align-items: center; }
+
+.btn-signin {
+    padding: 11px 28px;
+    border-radius: 50px;
+    border: 2px solid #2a2a7e;
+    color: #2a2a7e;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.3s;
+}
+.btn-signin:hover { background: #2a2a7e; color: #fff; transform: translateY(-2px); }
+
+.btn-register {
+    padding: 11px 28px;
+    border-radius: 50px;
+    background: #234257;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s;
+}
+.btn-register:hover { background: #2a2a7e; transform: translateY(-2px); }
+
+.hamburger { display: none; flex-direction: column; gap: 5px; background: none; border: none; cursor: pointer; padding: 4px; }
+.hamburger span { display: block; width: 26px; height: 3px; background: #222; border-radius: 3px; transition: all 0.3s; }
+.hamburger.open span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity: 0; }
+.hamburger.open span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+/* ===== Login Container ===== */
+.login-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 140px 20px 40px;
+    position: relative;
+    z-index: 1;
+}
+
+#loginBox {
+    width: 950px;
+    max-width: 100%;
+    display: flex;
+    border-radius: 25px;
+    overflow: hidden;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.3);
+    background: white;
+    animation: fadeInUp 0.6s ease;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ===== Left Image Section ===== */
+.image-section {
+    position: relative;
+    width: 420px;
+    background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-dark) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 40px;
+    overflow: hidden;
+}
+
+.image-section::before {
+    content: '';
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    top: -100px;
+    right: -100px;
+}
+
+.image-section::after {
+    content: '';
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    bottom: -50px;
+    left: -50px;
+}
+
+.image-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    color: white;
+}
+
+.image-content img {
+    width: 280px;
+    height: 280px;
+    object-fit: cover;
+    border-radius: 20px;
+    margin-bottom: 30px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+}
+
+.image-content h2 {
+    font-size: 28px;
+    margin-bottom: 15px;
+    font-weight: 700;
+}
+
+.image-content p {
+    font-size: 15px;
+    opacity: 0.9;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+.switch-link {
+    display: inline-block;
+    padding: 12px 30px;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    border-radius: 25px;
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.switch-link:hover {
+    background: white;
+    color: var(--accent-dark);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+/* ===== Right Form Section ===== */
+.form-section {
+    flex: 1;
+    position: relative;
+    background: white;
+    overflow: hidden;
+}
+
+.form-container {
+    width: 100%;
+    height: 100%;
+    padding: 50px 45px;
+    overflow-y: auto;
+}
+
+.form-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.form-container::-webkit-scrollbar-thumb {
+    background: #e2e8f0;
+    border-radius: 3px;
+}
+
+.form-header {
+    margin-bottom: 30px;
+}
+
+.form-header h1 {
+    font-size: 28px;
+    color: #1e293b;
+    font-weight: 700;
+    margin: 0 0 10px 0;
+}
+
+.form-header p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0;
+}
+
+.form-divider {
+    height: 1px;
+    background: #e2e8f0;
+    margin: 20px 0;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #334155;
+    font-size: 13px;
+}
+
+.form-group label i {
+    color: var(--accent-color);
+    font-size: 15px;
+}
+
+.input-wrapper {
+    position: relative;
+}
+
+.form-input {
+    width: 100%;
+    height: 50px;
+    padding: 0 20px 0 48px;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 14px;
+    font-family: 'Poppins', sans-serif;
+    background: #f8fafc;
+    transition: all 0.3s ease;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: var(--accent-color);
+    background: white;
+    box-shadow: 0 0 0 4px rgba(8, 145, 178, 0.1);
+}
+
+.form-input.error {
+    border-color: #ef4444;
+    background: #fef2f2;
+    animation: shake 0.5s;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-10px); }
+    75% { transform: translateX(10px); }
+}
+
+.input-icon {
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 17px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 17px;
+    cursor: pointer;
+    transition: color 0.3s;
+}
+
+.password-toggle:hover {
+    color: var(--accent-color);
+}
+
+.error-message {
+    color: #ef4444;
+    font-size: 12px;
+    margin-top: 5px;
+    display: none;
+    font-weight: 500;
+}
+
+.error-message.show {
+    display: block;
+}
+
+.form-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 18px 0;
+}
+
+.remember-me {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.remember-me input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: var(--accent-color);
+}
+
+.remember-me label {
+    color: #64748b;
+    font-size: 13px;
+    cursor: pointer;
+    margin: 0;
+    font-weight: 400;
+}
+
+.forgot-password {
+    color: var(--accent-color);
+    font-size: 13px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.3s;
+}
+
+.forgot-password:hover {
+    color: var(--accent-dark);
+}
+
+.login-btn {
+    width: 100%;
+    height: 50px;
+    background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-dark) 100%);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 30px rgba(8, 145, 178, 0.3);
+    font-family: 'Poppins', sans-serif;
+    margin-top: 10px;
+}
+
+.login-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 40px rgba(8, 145, 178, 0.4);
+}
+
+.login-btn:active {
+    transform: translateY(0);
+}
+
+.login-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.loading {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.status-message {
+    text-align: center;
+    margin-top: 15px;
+    min-height: 20px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.status-message.error {
+    color: #ef4444;
+}
+
+.status-message.success {
+    color: #10b981;
+}
+
+/* Responsive */
+@media (max-width: 1440px) { #topnav { width: 95%; } }
+
+@media (max-width: 992px) {
+    .hamburger { display: flex; }
+    #topnav { width: 95%; height: auto; padding: 16px 20px; top: 6px; flex-wrap: wrap; }
+    .navlinks { display: none; flex-direction: column; width: 100%; order: 3; padding: 12px 0 4px; gap: 6px; }
+    .navlinks.open { display: flex; }
+    .navbtns { display: none; flex-direction: row; width: 100%; order: 4; padding-bottom: 8px; }
+    .navbtns.open { display: flex; }
+}
+
+@media (max-width: 768px) {
+    .logo { font-size: 22px; }
+    
+    .login-wrapper {
+        padding: 120px 20px 40px;
+    }
+    
+    #loginBox {
+        flex-direction: column;
+    }
+    
+    .image-section {
+        width: 100%;
+        padding: 40px 30px;
+    }
+    
+    .image-content img {
+        width: 200px;
+        height: 200px;
+    }
+    
+    .form-container {
+        padding: 40px 30px;
+    }
+    
+    .form-options {
+        flex-direction: column;
+        gap: 10px;
+        align-items: flex-start;
+    }
+}
+</style>
+</head>
+<body>
+
+<!-- World Map Background with Nepal Highlighted -->
+<div class="world-map-bg"></div>
+
+<!-- Animated Background -->
+<div class="background-animation">
+    <div class="gradient-orb orb-1"></div>
+    <div class="gradient-orb orb-2"></div>
+    <div class="gradient-orb orb-3"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+</div>
+
+<!-- CAREVO TOPNAV -->
+<div id="topnav">
+    <h1 class="logo">CARE<span>VO</span></h1>
+    <ul class="navlinks">
+        <li><a href="carevo.html#topSection">About Us</a></li>
+        <li><a href="carevo.html#connectSection">Individuals</a></li>
+        <li><a href="carevo.html#doctorsSection">Clinicians</a></li>
+        <li><a href="carevo.html#contactsection">Contact Us</a></li>
+    </ul>
+    <div class="navbtns">
+        <a href="carevo.html" class="btn-signin"><i class="bi bi-arrow-left"></i> Back to Home</a>
+    </div>
+</div>
+
+<!-- Login Container -->
+<div class="login-wrapper">
+    <div id="loginBox">
+        <!-- Left Image Section -->
+        <div class="image-section">
+            <div class="image-content">
+                <img src="https://plus.unsplash.com/premium_photo-1661456347952-f2bb5a1826ba?q=80&w=400&auto=format&fit=crop" alt="Doctor consultation">
+                <h2>Welcome Back!</h2>
+                <p>Sign in to book doctors, manage appointments and access your health records on CAREVO.</p>
+                <a href="register.html" class="switch-link">New user? Create Account →</a>
+            </div>
+        </div>
+
+        <!-- Right Form Section -->
+        <div class="form-section">
+            <!-- Single Login Form -->
+            <form id="loginForm" class="form-container">
+                <div class="form-header">
+                    <h1>Login</h1>
+                    <p>Welcome back! Please login to your account</p>
+                </div>
+                <div class="form-divider"></div>
+
+                <div class="form-group">
+                    <label>
+                        <i class="bi bi-envelope"></i>
+                        Email Address
+                    </label>
+                    <div class="input-wrapper">
+                        <i class="bi bi-envelope-fill input-icon"></i>
+                        <input type="email" id="loginEmail" class="form-input" placeholder="Enter your email">
+                    </div>
+                    <span class="error-message" id="loginEmailError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <i class="bi bi-lock"></i>
+                        Password
+                    </label>
+                    <div class="input-wrapper">
+                        <i class="bi bi-lock-fill input-icon"></i>
+                        <input type="password" id="loginPassword" class="form-input" placeholder="Enter your password">
+                        <i class="bi bi-eye-fill password-toggle" id="toggleLoginPassword"></i>
+                    </div>
+                    <span class="error-message" id="loginPasswordError"></span>
+                </div>
+
+                <div class="form-options">
+                    <div class="remember-me">
+                        <input type="checkbox" id="rememberMe">
+                        <label for="rememberMe">Remember me</label>
+                    </div>
+                    <a href="#" class="forgot-password">Forgot Password?</a>
+                </div>
+
+                <button type="submit" class="login-btn" id="loginBtn">Login</button>
+                <div class="status-message" id="loginStatus"></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Password Toggle
+const toggle = document.getElementById('toggleLoginPassword');
+const input = document.getElementById('loginPassword');
+
+if (toggle && input) {
+    toggle.addEventListener('click', function() {
+        const type = input.type === 'password' ? 'text' : 'password';
+        input.type = type;
+        this.classList.toggle('bi-eye-fill');
+        this.classList.toggle('bi-eye-slash-fill');
+    });
+}
+
+// Validation Functions
+function validateEmail(email) {
+    if (!email) return { valid: false, message: 'Email is required' };
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { valid: false, message: 'Enter a valid email address' };
+    return { valid: true };
+}
+
+function validatePassword(password) {
+    if (!password) return { valid: false, message: 'Password is required' };
+    if (password.length < 8) return { valid: false, message: 'Password must be at least 8 characters' };
+    return { valid: true };
+}
+
+// Clear errors on input
+['loginEmail', 'loginPassword'].forEach(id => {
+    const inputField = document.getElementById(id);
+    const error = document.getElementById(id + 'Error');
+    const status = document.getElementById('loginStatus');
+    
+    inputField.addEventListener('input', function() {
+        this.classList.remove('error');
+        error.classList.remove('show');
+        status.textContent = '';
+    });
+});
+
+// Login Form Submission
+document.getElementById('loginForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const fields = {
+        email: document.getElementById('loginEmail'),
+        password: document.getElementById('loginPassword')
+    };
+    
+    const errors = {
+        email: document.getElementById('loginEmailError'),
+        password: document.getElementById('loginPasswordError')
+    };
+    
+    const status = document.getElementById('loginStatus');
+    const btn = document.getElementById('loginBtn');
+    
+    // Clear errors
+    Object.values(fields).forEach(field => field.classList.remove('error'));
+    Object.values(errors).forEach(error => error.classList.remove('show'));
+    status.textContent = '';
+    
+    let isValid = true;
+    
+    // Validate
+    const validations = {
+        email: validateEmail(fields.email.value.trim()),
+        password: validatePassword(fields.password.value.trim())
+    };
+    
+    Object.keys(validations).forEach(key => {
+        if (!validations[key].valid) {
+            fields[key].classList.add('error');
+            errors[key].textContent = validations[key].message;
+            errors[key].classList.add('show');
+            isValid = false;
+        }
+    });
+    
+    if (isValid) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading"></span>';
+        
+        carevoLogin(fields.email.value.trim(), fields.password.value.trim(), btn, status);
+    }
+});
+
+// Hamburger menu
+var burger = document.getElementById('hamburger');
+if (burger) {
+    burger.addEventListener('click', function() {
+        burger.classList.toggle('open');
+        document.querySelector('.navlinks').classList.toggle('open');
+        document.querySelector('.navbtns').classList.toggle('open');
+    });
+}
+</script>
+
+</body>
+</html>

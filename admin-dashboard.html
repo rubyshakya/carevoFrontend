@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAREVO — Admin Dashboard</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --sb-bg:#0F172A;--sb-border:rgba(255,255,255,.07);
+  --brand:#0891B2;--brand2:#06B6D4;--brand-glow:rgba(8,145,178,.18);
+  --bg:#F0F4F8;--surface:#fff;--surface2:#E8EEF4;--surface3:#f8fafc;
+  --mint:#059669;--sky:#0EA5E9;--amber:#F97316;--violet:#7C3AED;--danger:#DC2626;--success:#10B981;--warn:#F59E0B;--pink:#EC4899;
+  --tx1:#0F172A;--tx2:#475569;--tx3:#94A3B8;
+  --border:rgba(0,0,0,.07);--border2:rgba(0,0,0,.11);
+  --sh-sm:0 2px 8px rgba(2,56,89,.07);--sh-md:0 8px 28px rgba(2,56,89,.11);--sh-lg:0 20px 56px rgba(2,56,89,.16);
+  --sw:270px;--r:10px;--rm:14px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--tx1);overflow-x:hidden;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-thumb{background:rgba(8,145,178,.35);border-radius:99px;}
+.dash{display:flex;height:100vh;overflow:hidden;}
+.main{margin-left:var(--sw);width:calc(100% - var(--sw));height:100vh;overflow-y:auto;display:flex;flex-direction:column;}
+.content{padding:24px 30px 80px;}
+section.page{display:none;}section.page.active{display:block;}
+
+/* Sidebar */
+.sidebar{width:var(--sw);background:var(--sb-bg);display:flex;flex-direction:column;position:fixed;height:100vh;z-index:100;overflow:hidden;flex-shrink:0;}
+.sidebar::before{content:'';position:absolute;top:-80px;left:-60px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(8,145,178,.14) 0%,transparent 65%);pointer-events:none;}
+.logo{padding:22px 20px 16px;display:flex;align-items:center;gap:12px;position:relative;z-index:1;}
+.logo-icon{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#0891B2,#06B6D4);display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;flex-shrink:0;box-shadow:0 4px 14px rgba(8,145,178,.5);}
+.logo-text h3{font-size:17px;font-weight:800;color:#fff;line-height:1;}
+.logo-text h3 span{color:#67E8F9;}
+.logo-text small{font-size:9px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.28);}
+.sb-sep{height:1px;background:var(--sb-border);margin:0 18px;}
+.admin-badge{margin:12px 14px;background:rgba(79,70,229,.18);border:1px solid rgba(79,70,229,.28);border-radius:10px;padding:10px 13px;display:flex;align-items:center;gap:10px;}
+.admin-ava{width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,#4F46E5,#7C3AED);display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;flex-shrink:0;}
+.admin-badge h4{font-size:13px;font-weight:700;color:#fff;line-height:1.2;}
+.admin-badge small{font-size:10px;color:rgba(255,255,255,.38);display:block;}
+.nav-label{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.2);padding:13px 20px 4px;}
+.sb-nav{list-style:none;padding:2px 9px;}
+.sb-nav li{padding:10px 13px;border-radius:var(--r);cursor:pointer;display:flex;align-items:center;gap:11px;font-size:13.5px;font-weight:500;color:rgba(255,255,255,.42);transition:all .18s;position:relative;user-select:none;margin-bottom:2px;}
+.sb-nav li i{font-size:17px;width:20px;flex-shrink:0;}
+.sb-nav li .nb{margin-left:auto;background:var(--warn);color:#fff;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:99px;line-height:1.4;}
+.sb-nav li:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.88);}
+.sb-nav li.active{background:rgba(8,145,178,.16);color:#fff;font-weight:600;}
+.sb-nav li.active i{color:#67E8F9;}
+.sb-nav li.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:20px;background:linear-gradient(180deg,#67E8F9,#0891B2);border-radius:0 3px 3px 0;}
+.sb-footer{margin-top:auto;padding:8px 9px 14px;border-top:1px solid var(--sb-border);}
+.sb-footer li{color:rgba(255,255,255,.28);}
+.sb-footer li:hover{background:rgba(220,38,38,.1)!important;color:#FCA5A5!important;}
+
+/* Topbar */
+.top-bar{background:#fff;border-bottom:1px solid var(--border);padding:0 30px;height:72px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:90;box-shadow:0 2px 12px rgba(2,56,89,.05);}
+.tb-left{display:flex;align-items:center;gap:12px;}
+.tb-icon{width:42px;height:42px;border-radius:11px;background:var(--sb-bg);display:flex;align-items:center;justify-content:center;color:#67E8F9;font-size:18px;}
+.tb-info strong{font-size:18px;font-weight:800;color:var(--tx1);}
+.tb-info span{font-size:11.5px;color:var(--tx3);display:block;}
+.tb-right{display:flex;gap:9px;align-items:center;}
+.tb-chip{display:flex;align-items:center;gap:7px;background:var(--surface2);border:1.5px solid var(--border2);padding:9px 14px;border-radius:10px;}
+.tb-chip i{font-size:14px;color:var(--brand);}
+.tb-chip span{font-size:13px;font-weight:600;color:var(--tx1);white-space:nowrap;}
+.tb-time{background:var(--sb-bg);border:none;}
+.tb-time i{color:#67E8F9;}
+.tb-time span{font-size:16px;font-weight:700;color:#fff;letter-spacing:1px;font-variant-numeric:tabular-nums;}
+
+/* Cards */
+.card{background:var(--surface);border-radius:var(--rm);border:1px solid var(--border);box-shadow:var(--sh-sm);overflow:hidden;}
+.card-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.card-head h3{font-size:14px;font-weight:700;display:flex;align-items:center;gap:7px;}
+.card-head h3 i{color:var(--brand);}
+
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px;}
+.stat-card{background:var(--surface);padding:18px;border-radius:var(--rm);border:1px solid var(--border);box-shadow:var(--sh-sm);transition:transform .2s,box-shadow .2s;}
+.stat-card:hover{transform:translateY(-3px);box-shadow:var(--sh-md);}
+.stat-ico{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:21px;margin-bottom:12px;}
+.stat-card p{font-size:12px;font-weight:500;color:var(--tx3);margin-bottom:2px;}
+.stat-card h3{font-size:26px;font-weight:800;letter-spacing:-1px;margin-bottom:7px;}
+.rev-card{background:linear-gradient(135deg,#064E3B,#059669);border-color:transparent;}
+.rev-card p{color:rgba(255,255,255,.65);}
+.rev-card h3{color:#fff;font-size:20px;}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;}
+.pill.up{background:rgba(5,150,105,.1);color:var(--mint);}
+.pill.blue{background:rgba(14,165,233,.1);color:var(--sky);}
+.pill.purple{background:rgba(124,58,237,.1);color:var(--violet);}
+.pill.orange{background:rgba(249,115,22,.1);color:var(--amber);}
+.pill.white{background:rgba(255,255,255,.2);color:#fff;}
+
+/* Welcome */
+.welcome{background:linear-gradient(135deg,#0F172A 0%,#1E293B 60%,#0F172A 100%);border-radius:18px;padding:32px 40px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden;border:1px solid rgba(103,232,249,.09);}
+.w-g1{position:absolute;top:-50px;right:-30px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(8,145,178,.18) 0%,transparent 60%);pointer-events:none;}
+.w-g2{position:absolute;bottom:-40px;left:35%;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(79,70,229,.1) 0%,transparent 65%);pointer-events:none;}
+.w-content{position:relative;z-index:1;}
+.w-content h1{font-size:28px;font-weight:800;color:#fff;line-height:1.2;letter-spacing:-.5px;margin-bottom:8px;}
+.w-content h1 em{font-style:normal;color:#67E8F9;}
+.w-content p{font-size:12.5px;color:rgba(255,255,255,.42);display:flex;align-items:center;gap:6px;}
+.w-content p i{color:#67E8F9;}
+.w-badge{position:relative;z-index:1;background:rgba(79,70,229,.22);border:1px solid rgba(79,70,229,.38);border-radius:14px;padding:16px 22px;text-align:center;}
+.w-badge i{font-size:30px;color:#A78BFA;display:block;margin-bottom:5px;}
+.w-badge span{font-size:11px;font-weight:700;color:rgba(255,255,255,.65);letter-spacing:.5px;text-transform:uppercase;}
+
+/* Section heading */
+.sec-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+.sec-head h2{font-size:18px;font-weight:700;display:flex;align-items:center;gap:8px;}
+.sec-head h2 i{color:var(--brand);}
+
+/* Table */
+.data-table{width:100%;border-collapse:collapse;}
+.data-table th{padding:11px 16px;text-align:left;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--tx3);background:#f8fafc;border-bottom:1px solid var(--border);}
+.data-table td{padding:12px 16px;font-size:13px;color:var(--tx1);border-bottom:1px solid var(--border);vertical-align:middle;}
+.data-table tr:last-child td{border-bottom:none;}
+.data-table tr:hover td{background:var(--surface2);}
+.tbl-ava{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0;}
+.td-wa{display:flex;align-items:center;gap:9px;}
+.td-wa .meta strong{display:block;font-size:13px;font-weight:600;}
+.td-wa .meta small{font-size:11px;color:var(--tx3);}
+
+/* Status pills */
+.sp{padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:4px;}
+.sp::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor;display:inline-block;}
+.sp-pending{background:rgba(249,115,22,.1);color:var(--amber);}
+.sp-confirmed{background:rgba(5,150,105,.1);color:var(--mint);}
+.sp-completed{background:rgba(14,165,233,.1);color:var(--sky);}
+.sp-cancelled{background:rgba(220,38,38,.1);color:var(--danger);}
+.sp-approved{background:rgba(5,150,105,.1);color:var(--mint);}
+.sp-pending-approval{background:rgba(245,158,11,.1);color:var(--warn);}
+.sp-male{background:rgba(14,165,233,.1);color:var(--sky);}
+.sp-female{background:rgba(236,72,153,.1);color:var(--pink);}
+.sp-other{background:rgba(124,58,237,.1);color:var(--violet);}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:9px;border:none;cursor:pointer;font-size:13px;font-weight:600;font-family:'Poppins',sans-serif;transition:all .18s;}
+.btn-primary{background:var(--brand);color:#fff;}
+.btn-primary:hover{background:#0369a1;}
+.btn-success{background:rgba(5,150,105,.12);color:var(--mint);}
+.btn-success:hover{background:var(--mint);color:#fff;}
+.btn-danger{background:rgba(220,38,38,.1);color:var(--danger);}
+.btn-danger:hover{background:var(--danger);color:#fff;}
+.btn-warning{background:rgba(245,158,11,.1);color:var(--warn);}
+.btn-warning:hover{background:var(--warn);color:#fff;}
+.btn-secondary{background:var(--surface2);color:var(--tx2);border:1.5px solid var(--border2);}
+.btn-secondary:hover{border-color:var(--brand);color:var(--brand);}
+.btn-sm{padding:5px 11px;font-size:11.5px;border-radius:7px;}
+.btn-icon{width:32px;height:32px;padding:0;border-radius:8px;justify-content:center;}
+
+/* Filters */
+.filter-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.filter-btn{padding:6px 14px;border-radius:50px;border:1.5px solid var(--border2);background:var(--surface);font-size:12px;font-weight:600;color:var(--tx2);cursor:pointer;transition:all .18s;font-family:'Poppins',sans-serif;}
+.filter-btn:hover,.filter-btn.active{background:var(--brand);border-color:var(--brand);color:#fff;}
+.search-wrap{position:relative;display:flex;align-items:center;}
+.search-wrap i{position:absolute;left:11px;font-size:14px;color:var(--tx3);}
+.search-input{padding:7px 12px 7px 34px;border:1.5px solid var(--border2);border-radius:9px;font-size:13px;font-family:'Poppins',sans-serif;color:var(--tx1);background:var(--surface);outline:none;width:220px;transition:border .18s,box-shadow .18s;}
+.search-input:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-glow);}
+.select-input{padding:7px 12px;border:1.5px solid var(--border2);border-radius:9px;font-size:13px;font-family:'Poppins',sans-serif;color:var(--tx1);background:var(--surface);outline:none;cursor:pointer;}
+.date-input{padding:7px 11px;border:1.5px solid var(--border2);border-radius:9px;font-size:12.5px;font-family:'Poppins',sans-serif;color:var(--tx1);background:var(--surface);outline:none;}
+
+/* Pagination */
+.pagination{display:flex;align-items:center;gap:5px;padding:14px 18px;border-top:1px solid var(--border);}
+.page-btn{min-width:32px;height:32px;padding:0 8px;border-radius:8px;border:1.5px solid var(--border2);background:var(--surface);cursor:pointer;font-size:13px;font-weight:600;color:var(--tx2);font-family:'Poppins',sans-serif;transition:all .18s;}
+.page-btn:hover,.page-btn.active{background:var(--brand);border-color:var(--brand);color:#fff;}
+.page-info{margin-left:auto;font-size:12px;color:var(--tx3);}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .22s;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{background:var(--surface);border-radius:18px;box-shadow:var(--sh-lg);width:100%;max-width:680px;max-height:90vh;overflow-y:auto;transform:scale(.95) translateY(10px);transition:transform .22s cubic-bezier(.34,1.56,.64,1);}
+.modal-overlay.open .modal{transform:none;}
+.modal-head{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--surface);z-index:10;}
+.modal-head h3{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;}
+.modal-head h3 i{color:var(--brand);}
+.modal-close{width:32px;height:32px;border-radius:8px;background:var(--surface2);border:1px solid var(--border2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--tx3);transition:all .18s;}
+.modal-close:hover{background:var(--danger);color:#fff;border-color:var(--danger);}
+.modal-body{padding:22px 24px;}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;position:sticky;bottom:0;background:var(--surface);}
+
+/* Form */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group.full{grid-column:span 2;}
+.form-group label{font-size:12px;font-weight:600;color:var(--tx2);}
+.form-control{padding:9px 13px;border:1.5px solid var(--border2);border-radius:9px;font-size:13px;font-family:'Poppins',sans-serif;color:var(--tx1);background:var(--surface);outline:none;transition:border .18s,box-shadow .18s;width:100%;}
+.form-control:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-glow);}
+textarea.form-control{resize:vertical;min-height:80px;}
+
+/* Info grid */
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.info-item{padding:12px 14px;background:var(--surface3);border-radius:10px;border:1px solid var(--border);}
+.info-item.full{grid-column:span 2;}
+.info-item label{display:block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--tx3);margin-bottom:5px;}
+.info-item p{font-size:13.5px;font-weight:500;color:var(--tx1);}
+
+/* Charts */
+.chart-grid{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px;}
+.chart-box{background:var(--surface);border-radius:var(--rm);border:1px solid var(--border);box-shadow:var(--sh-sm);padding:18px;}
+.chart-box h4{font-size:13.5px;font-weight:700;color:var(--tx1);margin-bottom:14px;display:flex;align-items:center;gap:6px;}
+.chart-box h4 i{color:var(--brand);}
+.chart-wrap{position:relative;height:220px;}
+
+/* Misc */
+.bd-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.bd-box{text-align:center;padding:14px;background:var(--surface3);border-radius:11px;border:1px solid var(--border);}
+.bd-box h3{font-size:26px;font-weight:800;margin-bottom:3px;}
+.bd-box small{font-size:11px;color:var(--tx3);}
+.empty-state{padding:48px;text-align:center;color:var(--tx3);}
+.empty-state i{font-size:36px;display:block;margin-bottom:10px;opacity:.5;}
+.empty-state p{font-size:13px;}
+.dl-btns{display:flex;gap:8px;}
+.dl-btn{padding:7px 15px;border-radius:9px;border:1.5px solid var(--border2);background:var(--surface);font-size:12.5px;font-weight:600;color:var(--tx2);cursor:pointer;font-family:'Poppins',sans-serif;display:flex;align-items:center;gap:6px;transition:all .18s;}
+.dl-btn:hover{border-color:var(--brand);color:var(--brand);}
+.dl-btn.pdf:hover{border-color:var(--danger);color:var(--danger);}
+
+/* Toast */
+.toast{position:fixed;top:80px;right:18px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--success);padding:12px 16px;border-radius:11px;box-shadow:var(--sh-lg);z-index:9999;display:flex;align-items:center;gap:9px;font-size:13px;font-weight:500;animation:ti .28s cubic-bezier(.34,1.56,.64,1);}
+.toast.err{border-left-color:var(--danger);}
+.toast.warn{border-left-color:var(--warn);}
+.toast i{font-size:16px;color:var(--success);}
+.toast.err i{color:var(--danger);}
+.toast.warn i{color:var(--warn);}
+@keyframes ti{from{transform:translateX(80px);opacity:0}to{transform:none;opacity:1}}
+
+.av0{background:linear-gradient(135deg,#0891B2,#06B6D4);}
+.av1{background:linear-gradient(135deg,#7C3AED,#8B5CF6);}
+.av2{background:linear-gradient(135deg,#059669,#10B981);}
+.av3{background:linear-gradient(135deg,#DC2626,#EF4444);}
+.av4{background:linear-gradient(135deg,#F97316,#FB923C);}
+.av5{background:linear-gradient(135deg,#0EA5E9,#38BDF8);}
+.av6{background:linear-gradient(135deg,#EC4899,#F472B6);}
+.av7{background:linear-gradient(135deg,#D97706,#F59E0B);}
+
+@media(max-width:1280px){.stats-grid{grid-template-columns:repeat(3,1fr);}.chart-grid{grid-template-columns:1fr;}}
+@media(max-width:900px){:root{--sw:64px;}.logo-text,.admin-badge,.nav-label,.sb-nav li span,.sb-footer li span{display:none;}.logo{justify-content:center;}.sb-nav,.sb-footer{padding:3px 7px;}.sb-nav li{justify-content:center;padding:10px;}.sb-nav li .nb{position:absolute;top:4px;right:4px;padding:1px 5px;}}
+@media(max-width:600px){:root{--sw:0px;}.sidebar{display:none;}.main{margin-left:0;width:100%;}.stats-grid{grid-template-columns:1fr 1fr;}.content{padding:14px 14px 60px;}.top-bar{padding:0 14px;height:58px;}.form-grid,.info-grid{grid-template-columns:1fr;}.form-group.full,.info-item.full{grid-column:span 1;}.bd-strip{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+<div class="dash">
+
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-icon"><i class="bi bi-heart-pulse-fill"></i></div>
+    <div class="logo-text"><h3>CARE<span>VO</span></h3><small>Admin Portal</small></div>
+  </div>
+  <div class="sb-sep"></div>
+  <div class="admin-badge">
+    <div class="admin-ava"><i class="bi bi-shield-fill"></i></div>
+    <div><h4>Administrator</h4><small>Full Access</small></div>
+  </div>
+  <div class="sb-sep"></div>
+  <div class="nav-label">Main</div>
+  <ul class="sb-nav">
+    <li class="active" data-page="overview"><i class="bi bi-grid-fill"></i><span>Overview</span></li>
+    <li data-page="patients"><i class="bi bi-people-fill"></i><span>Patients</span></li>
+    <li data-page="doctors"><i class="bi bi-person-badge-fill"></i><span>Doctors</span><span class="nb" id="pendBadge" style="display:none">0</span></li>
+    <li data-page="appointments"><i class="bi bi-calendar-check-fill"></i><span>Appointments</span></li>
+    <li data-page="reports"><i class="bi bi-bar-chart-fill"></i><span>Reports</span></li>
+  </ul>
+  <ul class="sb-footer sb-nav" style="margin-top:auto;border-top:1px solid var(--sb-border);list-style:none;">
+    <li onclick="doLogout()"><i class="bi bi-box-arrow-right"></i><span>Logout</span></li>
+  </ul>
+</aside>
+
+<main class="main">
+  <div class="top-bar">
+    <div class="tb-left">
+      <div class="tb-icon"><i id="topIcon" class="bi bi-grid-fill"></i></div>
+      <div class="tb-info"><strong id="topTitle">Overview</strong><span id="topSub">System dashboard</span></div>
+    </div>
+    <div class="tb-right">
+      <div class="tb-chip"><i class="bi bi-calendar3"></i><span id="tdate">—</span></div>
+      <div class="tb-chip tb-time"><i class="bi bi-clock-fill"></i><span id="clk">—</span></div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- OVERVIEW -->
+    <section class="page active" id="pg-overview">
+      <div class="welcome">
+        <div class="w-g1"></div><div class="w-g2"></div>
+        <div class="w-content">
+          <h1>Welcome back,<br><em>Admin!</em></h1>
+          <p><i class="bi bi-shield-check"></i>&nbsp;Here's your complete system overview.</p>
+        </div>
+        <div class="w-badge"><i class="bi bi-shield-fill"></i><span>Admin Panel</span></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-ico" style="background:rgba(8,145,178,.1);color:var(--brand);"><i class="bi bi-people-fill"></i></div>
+          <p>Total Patients</p><h3 id="st-patients" style="color:var(--brand);">—</h3>
+          <span class="pill blue"><i class="bi bi-person-check"></i>Registered</span>
+        </div>
+        <div class="stat-card">
+          <div class="stat-ico" style="background:rgba(5,150,105,.1);color:var(--mint);"><i class="bi bi-person-badge-fill"></i></div>
+          <p>Approved Doctors</p><h3 id="st-doctors" style="color:var(--mint);">—</h3>
+          <span class="pill up"><i class="bi bi-patch-check"></i>Active</span>
+        </div>
+        <div class="stat-card">
+          <div class="stat-ico" style="background:rgba(124,58,237,.1);color:var(--violet);"><i class="bi bi-calendar-check-fill"></i></div>
+          <p>Total Appointments</p><h3 id="st-appts" style="color:var(--violet);">—</h3>
+          <span class="pill purple"><i class="bi bi-graph-up"></i>All time</span>
+        </div>
+        <div class="stat-card">
+          <div class="stat-ico" style="background:rgba(245,158,11,.1);color:var(--warn);"><i class="bi bi-hourglass-split"></i></div>
+          <p>Pending Approvals</p><h3 id="st-pending" style="color:var(--warn);">—</h3>
+          <span class="pill orange"><i class="bi bi-clock"></i>Need review</span>
+        </div>
+        <div class="stat-card rev-card">
+          <div class="stat-ico" style="background:rgba(255,255,255,.2);color:#fff;"><i class="bi bi-cash-coin"></i></div>
+          <p>Total Revenue</p><h3 id="st-revenue">Rs. 0</h3>
+          <span class="pill white"><i class="bi bi-graph-up-arrow"></i>Confirmed</span>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-head"><h3><i class="bi bi-pie-chart-fill"></i>Appointment Status Breakdown</h3></div>
+        <div style="padding:16px;">
+          <div class="bd-strip">
+            <div class="bd-box"><h3 id="bd-pending" style="color:var(--amber);">0</h3><small>Pending</small></div>
+            <div class="bd-box"><h3 id="bd-confirmed" style="color:var(--mint);">0</h3><small>Confirmed</small></div>
+            <div class="bd-box"><h3 id="bd-completed" style="color:var(--sky);">0</h3><small>Completed</small></div>
+            <div class="bd-box"><h3 id="bd-cancelled" style="color:var(--danger);">0</h3><small>Cancelled</small></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div class="card">
+          <div class="card-head"><h3><i class="bi bi-clock-history"></i>Recent Appointments</h3>
+            <button class="btn btn-secondary btn-sm" onclick="navTo('appointments')"><i class="bi bi-arrow-right"></i>View All</button>
+          </div>
+          <div id="ov-recent"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3><i class="bi bi-hourglass-split"></i>Pending Approvals</h3>
+            <button class="btn btn-secondary btn-sm" onclick="navTo('doctors')"><i class="bi bi-arrow-right"></i>View All</button>
+          </div>
+          <div id="ov-pending"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PATIENTS -->
+    <section class="page" id="pg-patients">
+      <div class="sec-head">
+        <h2><i class="bi bi-people-fill"></i>Patient Management</h2>
+        <button class="btn btn-primary" onclick="openPatientModal(null)"><i class="bi bi-person-plus-fill"></i>Add Patient</button>
+      </div>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-head"><h3><i class="bi bi-funnel-fill"></i>Filters</h3>
+          <div class="filter-bar">
+            <div class="search-wrap"><i class="bi bi-search"></i><input class="search-input" id="pat-q" placeholder="Name, email, phone…" oninput="renderPat()"></div>
+            <select class="select-input" id="pat-g" onchange="renderPat()">
+              <option value="">All Genders</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3><i class="bi bi-table"></i>All Patients <span id="pat-cnt" style="font-size:12px;font-weight:400;color:var(--tx3);"></span></h3></div>
+        <div style="overflow-x:auto;"><table class="data-table">
+          <thead><tr><th>#</th><th>Patient</th><th>Phone</th><th>Gender</th><th>Blood Type</th><th>DOB</th><th>Appointments</th><th>Actions</th></tr></thead>
+          <tbody id="pat-body"></tbody>
+        </table></div>
+        <div class="pagination" id="pat-pag"></div>
+      </div>
+    </section>
+
+    <!-- DOCTORS -->
+    <section class="page" id="pg-doctors">
+      <div class="sec-head">
+        <h2><i class="bi bi-person-badge-fill"></i>Doctor Management</h2>
+        <span id="doc-pend-lbl" style="font-size:12.5px;font-weight:700;background:rgba(245,158,11,.1);color:var(--warn);padding:5px 14px;border-radius:99px;">0 Pending</span>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <button class="filter-btn active" id="dtab-p" onclick="switchDocTab('pending')">Pending Approval</button>
+        <button class="filter-btn" id="dtab-a" onclick="switchDocTab('approved')">Approved Doctors</button>
+      </div>
+      <div id="dpanel-pending">
+        <div class="card"><div class="card-head"><h3><i class="bi bi-hourglass-split"></i>Awaiting Review</h3></div>
+          <div id="doc-pend-list"></div>
+        </div>
+      </div>
+      <div id="dpanel-approved" style="display:none;">
+        <div class="card" style="margin-bottom:14px;">
+          <div class="card-head"><h3><i class="bi bi-funnel-fill"></i>Filters</h3>
+            <div class="filter-bar">
+              <div class="search-wrap"><i class="bi bi-search"></i><input class="search-input" id="doc-q" placeholder="Name, specialization…" oninput="renderApprDocs()"></div>
+              <select class="select-input" id="doc-spec" onchange="renderApprDocs()"><option value="">All Specializations</option></select>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3><i class="bi bi-patch-check-fill"></i>Approved Doctors <span id="doc-cnt" style="font-size:12px;font-weight:400;color:var(--tx3);"></span></h3></div>
+          <div style="overflow-x:auto;"><table class="data-table">
+            <thead><tr><th>#</th><th>Doctor</th><th>Specialization</th><th>Hospital</th><th>Fee</th><th>Appointments</th><th>Revenue</th><th>Actions</th></tr></thead>
+            <tbody id="doc-body"></tbody>
+          </table></div>
+          <div class="pagination" id="doc-pag"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- APPOINTMENTS -->
+    <section class="page" id="pg-appointments">
+      <div class="sec-head">
+        <h2><i class="bi bi-calendar-check-fill"></i>Appointment Management</h2>
+        <button class="btn btn-primary" onclick="openApptModal(null)"><i class="bi bi-plus-lg"></i>New Appointment</button>
+      </div>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-head"><h3><i class="bi bi-funnel-fill"></i>Filters</h3>
+          <div class="filter-bar">
+            <div class="search-wrap"><i class="bi bi-search"></i><input class="search-input" id="appt-q" placeholder="Patient, doctor, reason…" oninput="renderAppt()"></div>
+            <select class="select-input" id="appt-st" onchange="renderAppt()">
+              <option value="">All Statuses</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option>
+            </select>
+            <input type="date" class="date-input" id="appt-from" onchange="renderAppt()">
+            <input type="date" class="date-input" id="appt-to" onchange="renderAppt()">
+            <button class="filter-btn" onclick="clearApptF()"><i class="bi bi-x-circle"></i> Clear</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3><i class="bi bi-table"></i>All Appointments <span id="appt-cnt" style="font-size:12px;font-weight:400;color:var(--tx3);"></span></h3></div>
+        <div style="overflow-x:auto;"><table class="data-table">
+          <thead><tr><th>#</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Reason</th><th>Fee</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="appt-body"></tbody>
+        </table></div>
+        <div class="pagination" id="appt-pag"></div>
+      </div>
+    </section>
+
+    <!-- REPORTS -->
+    <section class="page" id="pg-reports">
+      <div class="sec-head">
+        <h2><i class="bi bi-bar-chart-fill"></i>Reports & Analytics</h2>
+        <div class="dl-btns">
+          <button class="dl-btn pdf" onclick="downloadPDF()"><i class="bi bi-file-earmark-pdf"></i>PDF</button>
+          <button class="dl-btn" onclick="downloadCSV()"><i class="bi bi-file-earmark-excel"></i>CSV</button>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-head"><h3><i class="bi bi-funnel-fill"></i>Period</h3>
+          <div class="filter-bar">
+            <button class="filter-btn active" onclick="setRep('today',this)">Today</button>
+            <button class="filter-btn" onclick="setRep('week',this)">This Week</button>
+            <button class="filter-btn" onclick="setRep('month',this)">This Month</button>
+            <button class="filter-btn" onclick="setRep('all',this)">All Time</button>
+            <input type="date" class="date-input" id="rep-from" onchange="setRep('custom',null)">
+            <input type="date" class="date-input" id="rep-to" onchange="setRep('custom',null)">
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px;">
+        <div style="background:var(--surface);border-radius:var(--rm);border:1px solid var(--border);padding:16px 18px;display:flex;align-items:center;gap:12px;">
+          <div style="width:42px;height:42px;border-radius:11px;background:rgba(124,58,237,.1);color:var(--violet);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;"><i class="bi bi-calendar-check-fill"></i></div>
+          <div><div style="font-size:10px;color:var(--tx3);font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Total</div><div id="rep-total" style="font-size:22px;font-weight:800;color:var(--violet);">0</div></div>
+        </div>
+        <div style="background:var(--surface);border-radius:var(--rm);border:1px solid var(--border);padding:16px 18px;display:flex;align-items:center;gap:12px;">
+          <div style="width:42px;height:42px;border-radius:11px;background:rgba(5,150,105,.1);color:var(--mint);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;"><i class="bi bi-check2-circle"></i></div>
+          <div><div style="font-size:10px;color:var(--tx3);font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Completed</div><div id="rep-done" style="font-size:22px;font-weight:800;color:var(--mint);">0</div></div>
+        </div>
+        <div style="background:linear-gradient(135deg,#064E3B,#059669);border-radius:var(--rm);padding:16px 18px;display:flex;align-items:center;gap:12px;">
+          <div style="width:42px;height:42px;border-radius:11px;background:rgba(255,255,255,.2);color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;"><i class="bi bi-cash-coin"></i></div>
+          <div><div style="font-size:10px;color:rgba(255,255,255,.65);font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Revenue</div><div id="rep-rev" style="font-size:20px;font-weight:800;color:#fff;">Rs. 0</div></div>
+        </div>
+      </div>
+      <div class="chart-grid">
+        <div class="chart-box"><h4><i class="bi bi-graph-up"></i>Appointments Over Time</h4><div class="chart-wrap"><canvas id="lineChart"></canvas></div></div>
+        <div class="chart-box"><h4><i class="bi bi-pie-chart"></i>By Status</h4><div class="chart-wrap"><canvas id="pieChart"></canvas></div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3><i class="bi bi-table"></i>Filtered Records</h3><span id="rep-cnt" style="font-size:12px;color:var(--tx3);font-weight:600;"></span></div>
+        <div style="overflow-x:auto;"><table class="data-table">
+          <thead><tr><th>#</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Reason</th><th>Fee</th><th>Status</th></tr></thead>
+          <tbody id="rep-body"></tbody>
+        </table></div>
+      </div>
+    </section>
+  </div>
+</main>
+</div>
+
+<!-- PATIENT MODAL -->
+<div class="modal-overlay" id="m-pat">
+  <div class="modal">
+    <div class="modal-head"><h3 id="m-pat-h"><i class="bi bi-person-circle"></i>&nbsp;Patient</h3><button class="modal-close" onclick="closeModal('m-pat')"><i class="bi bi-x"></i></button></div>
+    <div class="modal-body" id="m-pat-b"></div>
+    <div class="modal-footer" id="m-pat-f"></div>
+  </div>
+</div>
+
+<!-- DOCTOR MODAL -->
+<div class="modal-overlay" id="m-doc">
+  <div class="modal">
+    <div class="modal-head"><h3><i class="bi bi-person-badge-fill"></i>&nbsp;Doctor Details</h3><button class="modal-close" onclick="closeModal('m-doc')"><i class="bi bi-x"></i></button></div>
+    <div class="modal-body" id="m-doc-b"></div>
+    <div class="modal-footer" id="m-doc-f"></div>
+  </div>
+</div>
+
+<!-- APPOINTMENT MODAL -->
+<div class="modal-overlay" id="m-appt">
+  <div class="modal">
+    <div class="modal-head"><h3 id="m-appt-h"><i class="bi bi-calendar-check-fill"></i>&nbsp;Appointment</h3><button class="modal-close" onclick="closeModal('m-appt')"><i class="bi bi-x"></i></button></div>
+    <div class="modal-body" id="m-appt-b"></div>
+    <div class="modal-footer" id="m-appt-f"></div>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-overlay" id="m-cfm">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-head"><h3><i class="bi bi-exclamation-triangle-fill" style="color:var(--danger);"></i>&nbsp;Confirm</h3><button class="modal-close" onclick="closeModal('m-cfm')"><i class="bi bi-x"></i></button></div>
+    <div class="modal-body"><p id="m-cfm-txt" style="font-size:14px;line-height:1.7;color:var(--tx2);"></p></div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('m-cfm')">Cancel</button><button class="btn btn-danger" id="m-cfm-ok">Confirm</button></div>
+  </div>
+</div>
+
+<script>
+const BASE='http://localhost/carevoBackend/api';
+let PATIENTS=[],DOCTORS=[],APPTS=[],REP=[];
+let lineC=null,pieC=null;
+let PAT_PG=1,DOC_PG=1,APPT_PG=1;
+const PER=12;
+const AVCLR=['av0','av1','av2','av3','av4','av5','av6','av7'];
+
+const el=id=>document.getElementById(id);
+const txt=(id,v)=>{const e=el(id);if(e)e.textContent=(v!==undefined&&v!==null)?v:'—';};
+function toast(msg,type=''){
+  const d=document.createElement('div');d.className='toast'+(type?' '+type:'');
+  const i=type==='err'?'x-circle':type==='warn'?'exclamation-triangle':'check-circle';
+  d.innerHTML=`<i class="bi bi-${i}"></i><span>${msg}</span>`;
+  document.body.appendChild(d);setTimeout(()=>d.remove(),3500);
+}
+const openModal=id=>el(id).classList.add('open');
+const closeModal=id=>el(id).classList.remove('open');
+function av(name,idx,sz=34){
+  return `<div class="tbl-ava ${AVCLR[idx%8]}" style="width:${sz}px;height:${sz}px;font-size:${sz*.42}px;">${(name||'?')[0].toUpperCase()}</div>`;
+}
+const fmtFee=v=>v?'Rs. '+parseFloat(v).toLocaleString():'—';
+function sPill(st){
+  st=(st||'pending').toLowerCase();
+  return `<span class="sp sp-${st}">${st[0].toUpperCase()+st.slice(1)}</span>`;
+}
+function confirm2(msg,cb){
+  el('m-cfm-txt').textContent=msg;
+  el('m-cfm-ok').onclick=()=>{closeModal('m-cfm');cb();};
+  openModal('m-cfm');
+}
+function pgHTML(pg,total,per,fn){
+  const pages=Math.ceil(total/per);if(pages<=1)return'';
+  let h='';
+  if(pg>1)h+=`<button class="page-btn" onclick="${fn}(${pg-1})"><i class="bi bi-chevron-left"></i></button>`;
+  for(let i=1;i<=pages;i++){
+    if(i===1||i===pages||Math.abs(i-pg)<=1)h+=`<button class="page-btn${i===pg?' active':''}" onclick="${fn}(${i})">${i}</button>`;
+    else if(Math.abs(i-pg)===2)h+=`<span style="padding:0 4px;color:var(--tx3)">…</span>`;
+  }
+  if(pg<pages)h+=`<button class="page-btn" onclick="${fn}(${pg+1})"><i class="bi bi-chevron-right"></i></button>`;
+  return h+`<span class="page-info">Page ${pg} of ${pages}</span>`;
+}
+
+(function tick(){const e=el('clk');if(e)e.textContent=new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});setTimeout(tick,1000);})();
+(function(){const d=new Date(),dy=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],mn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];const e=el('tdate');if(e)e.textContent=dy[d.getDay()]+', '+mn[d.getMonth()]+' '+String(d.getDate()).padStart(2,'0')+' '+d.getFullYear();})();
+
+const META={
+  overview:{icon:'bi-grid-fill',title:'Overview',sub:'System dashboard'},
+  patients:{icon:'bi-people-fill',title:'Patients',sub:'Patient management'},
+  doctors:{icon:'bi-person-badge-fill',title:'Doctors',sub:'Approvals & management'},
+  appointments:{icon:'bi-calendar-check-fill',title:'Appointments',sub:'Full appointment records'},
+  reports:{icon:'bi-bar-chart-fill',title:'Reports',sub:'Analytics & exports'},
+};
+function navTo(pg){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  el('pg-'+pg)?.classList.add('active');
+  document.querySelectorAll('.sb-nav li[data-page]').forEach(li=>li.classList.toggle('active',li.dataset.page===pg));
+  const m=META[pg]||{};
+  el('topIcon').className='bi '+(m.icon||'bi-grid-fill');
+  txt('topTitle',m.title);txt('topSub',m.sub);
+  window.scrollTo(0,0);
+  if(pg==='reports')setRep('month',document.querySelector('#pg-reports .filter-btn'));
+}
+document.querySelectorAll('.sb-nav li[data-page]').forEach(li=>li.addEventListener('click',()=>navTo(li.dataset.page)));
+
+function renderOvRecent(){
+  const box=el('ov-recent');if(!box)return;
+  const list=[...APPTS].sort((a,b)=>(b.appt_date||'').localeCompare(a.appt_date||'')).slice(0,5);
+  if(!list.length){box.innerHTML='<div class="empty-state"><i class="bi bi-calendar3"></i><p>No appointments yet</p></div>';return;}
+  box.innerHTML=`<div style="overflow-x:auto;"><table class="data-table">
+    <thead><tr><th>Patient</th><th>Doctor</th><th>Date</th><th>Status</th></tr></thead>
+    <tbody>${list.map(a=>`<tr><td><strong>${a.patient_name||'—'}</strong></td><td>${a.doctor_name||'—'}</td><td style="font-size:12px;">${a.appt_date||'—'}</td><td>${sPill(a.status)}</td></tr>`).join('')}</tbody>
+  </table></div>`;
+}
+function renderOvPending(){
+  const box=el('ov-pending');if(!box)return;
+  const list=DOCTORS.filter(d=>!d.is_approved||d.is_approved==0);
+  if(!list.length){box.innerHTML='<div class="empty-state"><i class="bi bi-check2-circle" style="color:var(--mint);opacity:1;"></i><p>No pending approvals!</p></div>';return;}
+  box.innerHTML=list.slice(0,4).map((d,i)=>`
+    <div style="display:flex;align-items:center;gap:11px;padding:11px 16px;border-bottom:1px solid var(--border);">
+      ${av(d.name,i,38)}
+      <div style="flex:1;min-width:0;"><strong style="font-size:13px;">${d.name||'—'}</strong><div style="font-size:11px;color:var(--tx3);">${d.specialization||'—'}</div></div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-success btn-sm" onclick="approveDoc(${d.id||d.user_id})"><i class="bi bi-check-lg"></i>Approve</button>
+        <button class="btn btn-danger btn-sm" onclick="rejectDoc(${d.id||d.user_id})"><i class="bi bi-x-lg"></i>Reject</button>
+      </div>
+    </div>`).join('');
+}
+function updateStats(){
+  txt('st-patients',PATIENTS.length);
+  const appr=DOCTORS.filter(d=>d.is_approved==1||d.profile_complete==1);
+  const pend=DOCTORS.filter(d=>!d.is_approved||d.is_approved==0);
+  txt('st-doctors',appr.length);txt('st-pending',pend.length);txt('st-appts',APPTS.length);
+  const pb=el('pendBadge');if(pb){pb.textContent=pend.length;pb.style.display=pend.length?'inline':'none';}
+  txt('doc-pend-lbl',pend.length+' Pending');
+  const sc={pending:0,confirmed:0,completed:0,cancelled:0};let rev=0;
+  APPTS.forEach(a=>{const st=(a.status||'pending').toLowerCase();if(sc[st]!==undefined)sc[st]++;if(['confirmed','completed'].includes(st))rev+=parseFloat(a.consultation_fee||0);});
+  txt('bd-pending',sc.pending);txt('bd-confirmed',sc.confirmed);txt('bd-completed',sc.completed);txt('bd-cancelled',sc.cancelled);
+  txt('st-revenue','Rs. '+rev.toLocaleString());
+}
+
+/* ── PATIENTS ── */
+function filtPat(){
+  const q=(el('pat-q')?.value||'').toLowerCase(),g=(el('pat-g')?.value||'');
+  return PATIENTS.filter(p=>(!q||(p.name||'').toLowerCase().includes(q)||(p.email||'').toLowerCase().includes(q)||(p.phone||'').includes(q))&&(!g||(p.gender||'').toLowerCase()===g));
+}
+function setPP(p){PAT_PG=p;renderPat();}
+function renderPat(){
+  const list=filtPat();txt('pat-cnt','('+list.length+')');
+  const sl=list.slice((PAT_PG-1)*PER,PAT_PG*PER);
+  const tb=el('pat-body');
+  tb.innerHTML=sl.length?sl.map((p,i)=>{const idx=(PAT_PG-1)*PER+i,g=(p.gender||'other').toLowerCase();return`<tr>
+    <td style="color:var(--tx3);font-size:12px;">${idx+1}</td>
+    <td><div class="td-wa">${av(p.name,idx)}<div class="meta"><strong>${p.name||'—'}</strong><small>${p.email||''}</small></div></div></td>
+    <td style="font-size:12.5px;">${p.phone||'—'}</td>
+    <td><span class="sp sp-${g}">${p.gender||'—'}</span></td>
+    <td style="font-weight:600;">${p.blood_type||'—'}</td>
+    <td style="font-size:12.5px;">${p.dob||'—'}</td>
+    <td style="font-weight:700;color:var(--violet);">${p.appointment_count||0}</td>
+    <td><div style="display:flex;gap:5px;">
+      <button class="btn btn-secondary btn-sm btn-icon" title="View" onclick="viewPat(${p.user_id||p.id})"><i class="bi bi-eye"></i></button>
+      <button class="btn btn-warning btn-sm btn-icon" title="Edit" onclick="openPatientModal(${p.user_id||p.id})"><i class="bi bi-pencil"></i></button>
+      <button class="btn btn-danger btn-sm btn-icon" title="Delete" onclick="deletePat(${p.user_id||p.id},'${(p.name||'').replace(/'/g,"\\'")}')"><i class="bi bi-trash"></i></button>
+    </div></td>
+  </tr>`;}).join(''):'<tr><td colspan="8"><div class="empty-state"><i class="bi bi-people"></i><p>No patients found</p></div></td></tr>';
+  el('pat-pag').innerHTML=pgHTML(PAT_PG,list.length,PER,'setPP');
+}
+function viewPat(id){
+  const p=PATIENTS.find(x=>(x.user_id||x.id)==id);if(!p)return;
+  const i=PATIENTS.indexOf(p);
+  const appts=APPTS.filter(a=>(a.patient_id)==id);
+  const rev=appts.filter(a=>['confirmed','completed'].includes((a.status||'').toLowerCase())).reduce((s,a)=>s+parseFloat(a.consultation_fee||0),0);
+  el('m-pat-h').innerHTML=`<i class="bi bi-person-circle"></i>&nbsp;Patient Details`;
+  el('m-pat-b').innerHTML=`
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;">${av(p.name,i,60)}
+      <div><div style="font-size:20px;font-weight:700;">${p.name||'—'}</div>
+      <div style="font-size:13px;color:var(--tx3);">${p.email||''}</div>
+      <span class="sp sp-${(p.gender||'other').toLowerCase()}" style="margin-top:5px;">${p.gender||'—'}</span></div>
+    </div>
+    <div class="info-grid">
+      <div class="info-item"><label>Phone</label><p>${p.phone||'—'}</p></div>
+      <div class="info-item"><label>Date of Birth</label><p>${p.dob||'—'}</p></div>
+      <div class="info-item"><label>Blood Type</label><p style="font-weight:700;color:var(--danger);">${p.blood_type||'—'}</p></div>
+      <div class="info-item"><label>Joined</label><p>${(p.created_at||'—').split('T')[0]}</p></div>
+      <div class="info-item full"><label>Address</label><p>${p.address||'—'}</p></div>
+      <div class="info-item full"><label>Medical History</label><p style="font-size:13px;line-height:1.6;">${p.medical_history||'None recorded'}</p></div>
+    </div>
+    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--tx3);margin:16px 0 10px;border-top:1px solid var(--border);padding-top:14px;">Appointment Summary</div>
+    <div class="bd-strip" style="grid-template-columns:repeat(3,1fr);">
+      <div class="bd-box"><h3 style="color:var(--violet);">${appts.length}</h3><small>Total</small></div>
+      <div class="bd-box"><h3 style="color:var(--mint);">${appts.filter(a=>(a.status||'').toLowerCase()==='completed').length}</h3><small>Completed</small></div>
+      <div class="bd-box"><h3 style="color:var(--mint);font-size:16px;">Rs.${rev.toLocaleString()}</h3><small>Total Spent</small></div>
+    </div>
+    ${appts.length?`<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--tx3);margin:16px 0 10px;border-top:1px solid var(--border);padding-top:14px;">Recent Appointments</div>
+    <div style="overflow-x:auto;"><table class="data-table" style="font-size:12px;">
+      <thead><tr><th>Doctor</th><th>Date</th><th>Reason</th><th>Status</th><th>Fee</th></tr></thead>
+      <tbody>${appts.slice(-5).reverse().map(a=>`<tr><td>${a.doctor_name||'—'}</td><td>${a.appt_date||'—'}</td><td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${a.reason||'—'}</td><td>${sPill(a.status)}</td><td>${fmtFee(a.consultation_fee)}</td></tr>`).join('')}</tbody>
+    </table></div>`:''}`;
+  el('m-pat-f').innerHTML=`
+    <button class="btn btn-secondary" onclick="closeModal('m-pat')">Close</button>
+    <button class="btn btn-warning" onclick="closeModal('m-pat');openPatientModal(${p.user_id||p.id})"><i class="bi bi-pencil"></i>Edit</button>`;
+  openModal('m-pat');
+}
+function patForm(p){p=p||{};return`
+  <div class="form-grid">
+    <div class="form-group"><label>Full Name *</label><input class="form-control" id="pf-name" value="${p.name||''}" placeholder="Full name"></div>
+    <div class="form-group"><label>Email</label><input class="form-control" id="pf-email" type="email" value="${p.email||''}" placeholder="Email"></div>
+    <div class="form-group"><label>Phone</label><input class="form-control" id="pf-phone" value="${p.phone||''}" placeholder="Phone"></div>
+    <div class="form-group"><label>Password ${p.user_id?'(blank = keep)':' *'}</label><input class="form-control" id="pf-pw" type="password" placeholder="${p.user_id?'New password…':'Password'}"></div>
+    <div class="form-group"><label>Gender</label><select class="form-control" id="pf-gender">
+      <option value="">Select</option><option value="male" ${p.gender==='male'?'selected':''}>Male</option>
+      <option value="female" ${p.gender==='female'?'selected':''}>Female</option><option value="other" ${p.gender==='other'?'selected':''}>Other</option>
+    </select></div>
+    <div class="form-group"><label>Date of Birth</label><input class="form-control" id="pf-dob" type="date" value="${p.dob||''}"></div>
+    <div class="form-group"><label>Blood Type</label><select class="form-control" id="pf-blood">
+      <option value="">Select</option>${['A+','A-','B+','B-','AB+','AB-','O+','O-'].map(b=>`<option value="${b}" ${p.blood_type===b?'selected':''}>${b}</option>`).join('')}
+    </select></div>
+    <div class="form-group"><label>Address</label><input class="form-control" id="pf-addr" value="${p.address||''}" placeholder="Address"></div>
+    <div class="form-group full"><label>Medical History / Notes</label><textarea class="form-control" id="pf-med">${p.medical_history||''}</textarea></div>
+  </div>`;}
+function openPatientModal(id){
+  const p=id?PATIENTS.find(x=>(x.user_id||x.id)==id):null;
+  el('m-pat-h').innerHTML=p?`<i class="bi bi-pencil"></i>&nbsp;Edit Patient`:`<i class="bi bi-person-plus-fill"></i>&nbsp;Add Patient`;
+  el('m-pat-b').innerHTML=patForm(p||{});
+  el('m-pat-f').innerHTML=`<button class="btn btn-secondary" onclick="closeModal('m-pat')">Cancel</button>
+    <button class="btn btn-primary" onclick="savePat(${id||'null'})"><i class="bi bi-check-lg"></i>${p?'Save Changes':'Create Patient'}</button>`;
+  openModal('m-pat');
+}
+async function savePat(id){
+  const data={name:el('pf-name')?.value.trim(),email:el('pf-email')?.value.trim(),phone:el('pf-phone')?.value.trim(),
+    gender:el('pf-gender')?.value,dob:el('pf-dob')?.value,blood_type:el('pf-blood')?.value,
+    address:el('pf-addr')?.value.trim(),medical_history:el('pf-med')?.value.trim()};
+  const pw=el('pf-pw')?.value;if(pw)data.password=pw;
+  if(!data.name){toast('Name is required','warn');return;}
+  try{
+    const url=id?`${BASE}/admin/update-patient.php`:`${BASE}/admin/create-patient.php`;
+    if(id)data.user_id=id;
+    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    const j=await r.json();
+    if(j.status==='success'){toast(id?'Patient updated':'Patient created');closeModal('m-pat');await loadPatients();renderPat();updateStats();}
+    else toast(j.message||'Failed','err');
+  }catch(e){toast('Network error','err');}
+}
+async function deletePat(id,name){
+  confirm2(`Delete patient "${name}"? Their appointment history will remain but the account will be removed.`,async()=>{
+    try{
+      const r=await fetch(`${BASE}/admin/delete-patient.php`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:id})});
+      const j=await r.json();
+      if(j.status==='success'){toast('Patient deleted');await loadPatients();renderPat();updateStats();}
+      else toast(j.message||'Failed','err');
+    }catch(e){toast('Network error','err');}
+  });
+}
+
+/* ── DOCTORS ── */
+function switchDocTab(t){
+  el('dpanel-pending').style.display=t==='pending'?'block':'none';
+  el('dpanel-approved').style.display=t==='approved'?'block':'none';
+  el('dtab-p').classList.toggle('active',t==='pending');
+  el('dtab-a').classList.toggle('active',t==='approved');
+  if(t==='approved')renderApprDocs();
+}
+function renderPendDocs(){
+  const list=DOCTORS.filter(d=>!d.is_approved||d.is_approved==0);
+  const box=el('doc-pend-list');
+  if(!list.length){box.innerHTML='<div class="empty-state"><i class="bi bi-check2-circle" style="color:var(--mint);opacity:1;"></i><p>No pending approvals — all caught up!</p></div>';return;}
+  box.innerHTML=list.map((d,i)=>`
+    <div style="display:flex;align-items:center;padding:14px 18px;gap:12px;border-bottom:1px solid var(--border);">
+      ${av(d.name,i,44)}
+      <div style="flex:1;min-width:0;">
+        <strong style="font-size:14px;">${d.name||'—'}</strong>
+        <div style="font-size:12px;color:var(--tx3);">${d.specialization||'No specialization'}${d.hospital?' · '+d.hospital:''}${d.email?' · '+d.email:''}</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0;">
+        <button class="btn btn-secondary btn-sm" onclick="viewDoc(${d.id||d.user_id})"><i class="bi bi-eye"></i>Details</button>
+        <button class="btn btn-success btn-sm" onclick="approveDoc(${d.id||d.user_id})"><i class="bi bi-check-lg"></i>Approve</button>
+        <button class="btn btn-danger btn-sm" onclick="rejectDoc(${d.id||d.user_id})"><i class="bi bi-x-lg"></i>Reject</button>
+      </div>
+    </div>`).join('');
+}
+function setDP(p){DOC_PG=p;renderApprDocs();}
+function renderApprDocs(){
+  const q=(el('doc-q')?.value||'').toLowerCase(),sp=(el('doc-spec')?.value||'');
+  const list=DOCTORS.filter(d=>(d.is_approved==1||d.profile_complete==1)).filter(d=>
+    (!q||(d.name||'').toLowerCase().includes(q)||(d.specialization||'').toLowerCase().includes(q))&&(!sp||d.specialization===sp));
+  txt('doc-cnt','('+list.length+')');
+  const sl=list.slice((DOC_PG-1)*PER,DOC_PG*PER);
+  const tb=el('doc-body');
+  tb.innerHTML=sl.length?sl.map((d,i)=>{
+    const dA=APPTS.filter(a=>a.doctor_id==(d.id||d.user_id));
+    const rev=dA.filter(a=>['confirmed','completed'].includes((a.status||'').toLowerCase())).reduce((s,a)=>s+parseFloat(a.consultation_fee||0),0);
+    return`<tr>
+      <td style="color:var(--tx3);font-size:12px;">${(DOC_PG-1)*PER+i+1}</td>
+      <td><div class="td-wa">${av(d.name,i)}<div class="meta"><strong>${d.name||'—'}</strong><small>${d.email||''}</small></div></div></td>
+      <td>${d.specialization||'—'}</td>
+      <td style="font-size:12.5px;">${d.hospital||'—'}</td>
+      <td style="font-weight:600;color:var(--mint);">${fmtFee(d.consultation_fee)}</td>
+      <td style="font-weight:700;color:var(--violet);">${dA.length}</td>
+      <td style="font-weight:600;color:var(--mint);">Rs.${rev>999?Math.round(rev/1000)+'k':rev.toLocaleString()}</td>
+      <td><button class="btn btn-secondary btn-sm" onclick="viewDoc(${d.id||d.user_id})"><i class="bi bi-eye"></i>View</button></td>
+    </tr>`;}
+  ).join(''):'<tr><td colspan="8"><div class="empty-state"><i class="bi bi-person-badge"></i><p>No doctors found</p></div></td></tr>';
+  el('doc-pag').innerHTML=pgHTML(DOC_PG,list.length,PER,'setDP');
+}
+function viewDoc(id){
+  const d=DOCTORS.find(x=>(x.id||x.user_id)==id);if(!d)return;
+  const i=DOCTORS.indexOf(d);
+  const dA=APPTS.filter(a=>a.doctor_id==(d.id||d.user_id));
+  const rev=dA.filter(a=>['confirmed','completed'].includes((a.status||'').toLowerCase())).reduce((s,a)=>s+parseFloat(a.consultation_fee||0),0);
+  el('m-doc-b').innerHTML=`
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;">${av(d.name,i,60)}
+      <div><div style="font-size:20px;font-weight:700;">${d.name||'—'}</div>
+      <div style="font-size:13px;color:var(--tx3);">${d.specialization||'General Physician'}${d.hospital?' · '+d.hospital:''}</div>
+      <span class="sp ${d.is_approved==1?'sp-approved':'sp-pending-approval'}" style="margin-top:5px;display:inline-flex;">${d.is_approved==1?'Approved':'Pending Approval'}</span>
+      </div>
+    </div>
+    <div class="info-grid">
+      <div class="info-item"><label>Email</label><p>${d.email||'—'}</p></div>
+      <div class="info-item"><label>Phone</label><p>${d.phone||'—'}</p></div>
+      <div class="info-item"><label>Consultation Fee</label><p style="font-weight:700;color:var(--mint);">${fmtFee(d.consultation_fee)}</p></div>
+      <div class="info-item"><label>Experience</label><p>${d.experience?d.experience+' years':'—'}</p></div>
+      <div class="info-item full"><label>Education / Qualifications</label><p>${d.education||'—'}</p></div>
+      <div class="info-item full"><label>Bio</label><p style="line-height:1.6;font-size:13px;">${d.bio||'—'}</p></div>
+    </div>
+    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--tx3);margin:16px 0 10px;border-top:1px solid var(--border);padding-top:14px;">Performance</div>
+    <div class="bd-strip" style="grid-template-columns:repeat(3,1fr);">
+      <div class="bd-box"><h3 style="color:var(--violet);">${dA.length}</h3><small>Total Appointments</small></div>
+      <div class="bd-box"><h3 style="color:var(--mint);">${dA.filter(a=>(a.status||'').toLowerCase()==='completed').length}</h3><small>Completed</small></div>
+      <div class="bd-box"><h3 style="color:var(--mint);font-size:16px;">Rs.${rev.toLocaleString()}</h3><small>Revenue Generated</small></div>
+    </div>`;
+  el('m-doc-f').innerHTML=`<button class="btn btn-secondary" onclick="closeModal('m-doc')">Close</button>
+    ${d.is_approved!=1?`<button class="btn btn-success" onclick="closeModal('m-doc');approveDoc(${d.id||d.user_id})"><i class="bi bi-check-lg"></i>Approve</button>
+    <button class="btn btn-danger" onclick="closeModal('m-doc');rejectDoc(${d.id||d.user_id})"><i class="bi bi-x-lg"></i>Reject</button>`:''}`;
+  openModal('m-doc');
+}
+
+async function approveDoc(uid){
+  confirm2('Approve this doctor? They will be able to receive patient appointments.',async()=>{
+    try{
+      const r=await fetch(`${BASE}/admin/approve-doctor.php`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid,action:'approve'})});
+      const j=await r.json();
+      if(j.status==='success'){
+        toast('Doctor approved');
+        await loadDoctors();
+        renderPendDocs();
+        renderApprDocs();
+        renderOvPending();
+        updateStats();
+      } else toast(j.message||'Failed','err');
+    }catch(e){toast('Network error','err');}
+  });
+}
+
+async function rejectDoc(uid){
+  confirm2('Reject and permanently remove this doctor account? This cannot be undone.',async()=>{
+    try{
+      const r=await fetch(`${BASE}/admin/approve-doctor.php`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid,action:'reject'})});
+      const j=await r.json();
+      if(j.status==='success'){
+        toast('Doctor rejected');
+        await loadDoctors();
+        renderPendDocs();
+        renderApprDocs();
+        renderOvPending();
+        updateStats();
+      } else toast(j.message||'Failed','err');
+    }catch(e){toast('Network error','err');}
+  });
+}
+
+/* ── APPOINTMENTS ── */
+function filtAppt(){
+  const q=(el('appt-q')?.value||'').toLowerCase(),st=(el('appt-st')?.value||''),
+    from=(el('appt-from')?.value||''),to=(el('appt-to')?.value||'');
+  return APPTS.filter(a=>
+    (!q||(a.patient_name||'').toLowerCase().includes(q)||(a.doctor_name||'').toLowerCase().includes(q)||(a.reason||'').toLowerCase().includes(q))&&
+    (!st||(a.status||'').toLowerCase()===st)&&(!from||a.appt_date>=from)&&(!to||a.appt_date<=to));
+}
+function clearApptF(){['appt-q','appt-from','appt-to'].forEach(i=>{const e=el(i);if(e)e.value='';});if(el('appt-st'))el('appt-st').value='';APPT_PG=1;renderAppt();}
+function setAP(p){APPT_PG=p;renderAppt();}
+function renderAppt(){
+  const list=filtAppt();txt('appt-cnt','('+list.length+')');
+  const sl=list.slice((APPT_PG-1)*PER,APPT_PG*PER);
+  const tb=el('appt-body');
+  tb.innerHTML=sl.length?sl.map((a,i)=>{const idx=(APPT_PG-1)*PER+i;return`<tr>
+    <td style="color:var(--tx3);font-size:12px;">${idx+1}</td>
+    <td><strong>${a.patient_name||'—'}</strong></td>
+    <td style="color:var(--tx2);">${a.doctor_name||'—'}</td>
+    <td style="font-size:12.5px;">${a.appt_date||'—'}</td>
+    <td style="font-size:12px;color:var(--tx3);">${a.appt_time||'—'}</td>
+    <td style="max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx2);" title="${a.reason||''}">${a.reason||'—'}</td>
+    <td style="font-weight:600;color:var(--mint);">${fmtFee(a.consultation_fee)}</td>
+    <td>${sPill(a.status)}</td>
+    <td><div style="display:flex;gap:5px;">
+      <button class="btn btn-secondary btn-sm btn-icon" onclick="viewAppt(${a.id})"><i class="bi bi-eye"></i></button>
+      <button class="btn btn-warning btn-sm btn-icon" onclick="openApptModal(${a.id})"><i class="bi bi-pencil"></i></button>
+      <button class="btn btn-danger btn-sm btn-icon" onclick="deleteAppt(${a.id})"><i class="bi bi-trash"></i></button>
+    </div></td>
+  </tr>`;}
+  ).join(''):'<tr><td colspan="9"><div class="empty-state"><i class="bi bi-calendar3"></i><p>No appointments found</p></div></td></tr>';
+  el('appt-pag').innerHTML=pgHTML(APPT_PG,list.length,PER,'setAP');
+}
+function viewAppt(id){
+  const a=APPTS.find(x=>x.id==id);if(!a)return;
+  el('m-appt-h').innerHTML=`<i class="bi bi-calendar-check-fill"></i>&nbsp;Appointment Details`;
+  el('m-appt-b').innerHTML=`<div class="info-grid">
+    <div class="info-item"><label>Patient</label><p style="font-weight:600;">${a.patient_name||'—'}</p></div>
+    <div class="info-item"><label>Doctor</label><p style="font-weight:600;">${a.doctor_name||'—'}</p></div>
+    <div class="info-item"><label>Specialization</label><p>${a.specialization||'—'}</p></div>
+    <div class="info-item"><label>Hospital</label><p>${a.hospital||'—'}</p></div>
+    <div class="info-item"><label>Date</label><p>${a.appt_date||'—'}</p></div>
+    <div class="info-item"><label>Time</label><p>${a.appt_time||'—'}</p></div>
+    <div class="info-item"><label>Status</label><p>${sPill(a.status)}</p></div>
+    <div class="info-item"><label>Consultation Fee</label><p style="font-size:18px;font-weight:700;color:var(--mint);">${fmtFee(a.consultation_fee)}</p></div>
+    <div class="info-item full"><label>Reason for Visit</label><p style="line-height:1.7;">${a.reason||'—'}</p></div>
+    <div class="info-item full"><label>Doctor Notes</label><p style="line-height:1.7;color:var(--tx2);">${a.notes||'—'}</p></div>
+  </div>`;
+  el('m-appt-f').innerHTML=`<button class="btn btn-secondary" onclick="closeModal('m-appt')">Close</button>
+    <button class="btn btn-warning" onclick="closeModal('m-appt');openApptModal(${a.id})"><i class="bi bi-pencil"></i>Edit</button>
+    <button class="btn btn-danger" onclick="closeModal('m-appt');deleteAppt(${a.id})"><i class="bi bi-trash"></i>Delete</button>`;
+  openModal('m-appt');
+}
+function apptForm(a){a=a||{};
+  const dOpts=DOCTORS.filter(d=>d.is_approved==1||d.profile_complete==1).map(d=>`<option value="${d.id||d.user_id}" ${a.doctor_id==(d.id||d.user_id)?'selected':''}>${d.name}</option>`).join('');
+  const pOpts=PATIENTS.map(p=>`<option value="${p.user_id||p.id}" ${a.patient_id==(p.user_id||p.id)?'selected':''}>${p.name}</option>`).join('');
+  return`<div class="form-grid">
+    <div class="form-group"><label>Patient *</label><select class="form-control" id="af-pat"><option value="">Select patient</option>${pOpts}</select></div>
+    <div class="form-group"><label>Doctor *</label><select class="form-control" id="af-doc"><option value="">Select doctor</option>${dOpts}</select></div>
+    <div class="form-group"><label>Date *</label><input class="form-control" id="af-date" type="date" value="${a.appt_date||''}"></div>
+    <div class="form-group"><label>Time *</label><input class="form-control" id="af-time" type="time" value="${a.appt_time||''}"></div>
+    <div class="form-group"><label>Status</label><select class="form-control" id="af-st">
+      ${['pending','confirmed','completed','cancelled'].map(s=>`<option value="${s}" ${(a.status||'pending')===s?'selected':''}>${s[0].toUpperCase()+s.slice(1)}</option>`).join('')}
+    </select></div>
+    <div class="form-group"><label>Fee (Rs.)</label><input class="form-control" id="af-fee" type="number" min="0" value="${a.consultation_fee||''}"></div>
+    <div class="form-group full"><label>Reason *</label><textarea class="form-control" id="af-reason">${a.reason||''}</textarea></div>
+    <div class="form-group full"><label>Doctor Notes</label><textarea class="form-control" id="af-notes">${a.notes||''}</textarea></div>
+  </div>`;}
+function openApptModal(id){
+  const a=id?APPTS.find(x=>x.id==id):null;
+  el('m-appt-h').innerHTML=a?`<i class="bi bi-pencil"></i>&nbsp;Edit Appointment`:`<i class="bi bi-plus-lg"></i>&nbsp;New Appointment`;
+  el('m-appt-b').innerHTML=apptForm(a||{});
+  el('m-appt-f').innerHTML=`<button class="btn btn-secondary" onclick="closeModal('m-appt')">Cancel</button>
+    <button class="btn btn-primary" onclick="saveAppt(${id||'null'})"><i class="bi bi-check-lg"></i>${a?'Save Changes':'Create'}</button>`;
+  openModal('m-appt');
+}
+async function saveAppt(id){
+  const data={patient_id:el('af-pat')?.value,doctor_id:el('af-doc')?.value,appt_date:el('af-date')?.value,
+    appt_time:el('af-time')?.value,status:el('af-st')?.value,consultation_fee:el('af-fee')?.value,
+    reason:el('af-reason')?.value.trim(),notes:el('af-notes')?.value.trim()};
+  if(!data.patient_id||!data.doctor_id||!data.appt_date||!data.reason){toast('Fill all required fields','warn');return;}
+  try{
+    const url=id?`${BASE}/admin/update-appointment.php`:`${BASE}/admin/create-appointment.php`;
+    if(id)data.id=id;
+    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    const j=await r.json();
+    if(j.status==='success'){toast(id?'Appointment updated':'Appointment created');closeModal('m-appt');await loadAppts();renderAppt();updateStats();renderOvRecent();}
+    else toast(j.message||'Failed','err');
+  }catch(e){toast('Network error','err');}
+}
+async function deleteAppt(id){
+  confirm2('Delete this appointment permanently?',async()=>{
+    try{
+      const r=await fetch(`${BASE}/admin/delete-appointment.php`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+      const j=await r.json();
+      if(j.status==='success'){toast('Appointment deleted');await loadAppts();renderAppt();updateStats();renderOvRecent();}
+      else toast(j.message||'Failed','err');
+    }catch(e){toast('Network error','err');}
+  });
+}
+
+/* ── REPORTS ── */
+function setRep(type,btn){
+  if(btn){document.querySelectorAll('#pg-reports .filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+  const now=new Date();let from,to;
+  if(type==='today'){from=to=now.toISOString().split('T')[0];}
+  else if(type==='week'){const mon=new Date(now);mon.setDate(now.getDate()-now.getDay()+1);const sun=new Date(mon);sun.setDate(mon.getDate()+6);from=mon.toISOString().split('T')[0];to=sun.toISOString().split('T')[0];}
+  else if(type==='month'){from=new Date(now.getFullYear(),now.getMonth(),1).toISOString().split('T')[0];to=new Date(now.getFullYear(),now.getMonth()+1,0).toISOString().split('T')[0];}
+  else if(type==='custom'){from=el('rep-from')?.value;to=el('rep-to')?.value;if(!from||!to)return;}
+  else{from=null;to=null;}
+  if(from&&el('rep-from'))el('rep-from').value=from;
+  if(to&&el('rep-to'))el('rep-to').value=to;
+  REP=APPTS.filter(a=>!from||!to||(a.appt_date>=from&&a.appt_date<=to));
+  updateRepStats();renderRepTable();renderCharts();
+}
+function updateRepStats(){
+  const done=REP.filter(a=>(a.status||'').toLowerCase()==='completed').length;
+  const rev=REP.filter(a=>['confirmed','completed'].includes((a.status||'').toLowerCase())).reduce((s,a)=>s+parseFloat(a.consultation_fee||0),0);
+  txt('rep-total',REP.length);txt('rep-done',done);txt('rep-rev','Rs. '+rev.toLocaleString());txt('rep-cnt',REP.length+' records');
+}
+function renderRepTable(){
+  const tb=el('rep-body');
+  tb.innerHTML=REP.length?REP.map((a,i)=>`<tr>
+    <td style="color:var(--tx3);font-size:12px;">${i+1}</td>
+    <td><strong>${a.patient_name||'—'}</strong></td><td>${a.doctor_name||'—'}</td>
+    <td style="font-size:12.5px;">${a.appt_date||'—'}</td><td style="font-size:12px;color:var(--tx3);">${a.appt_time||'—'}</td>
+    <td style="color:var(--tx2);">${a.reason||'—'}</td><td style="font-weight:600;color:var(--mint);">${fmtFee(a.consultation_fee)}</td>
+    <td>${sPill(a.status)}</td></tr>`).join(''):'<tr><td colspan="8" style="text-align:center;padding:36px;color:var(--tx3);">No data for this period</td></tr>';
+}
+function renderCharts(){
+  const dm={};REP.forEach(a=>{const d=a.appt_date||'?';dm[d]=(dm[d]||0)+1;});
+  const dates=Object.keys(dm).sort();
+  if(lineC)lineC.destroy();
+  const lc=el('lineChart')?.getContext('2d');
+  if(lc)lineC=new Chart(lc,{type:'line',data:{labels:dates,datasets:[{label:'Appointments',data:dates.map(d=>dm[d]),borderColor:'#0891B2',backgroundColor:'rgba(8,145,178,.08)',borderWidth:2.5,pointBackgroundColor:'#0891B2',pointRadius:4,tension:.4,fill:true}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{family:'Poppins',size:10},color:'#94A3B8'}},y:{grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{family:'Poppins',size:10},color:'#94A3B8'},beginAtZero:true}}}});
+  const sc={pending:0,confirmed:0,completed:0,cancelled:0};
+  REP.forEach(a=>{const st=(a.status||'pending').toLowerCase();if(sc[st]!==undefined)sc[st]++;});
+  if(pieC)pieC.destroy();
+  const pc=el('pieChart')?.getContext('2d');
+  if(pc)pieC=new Chart(pc,{type:'doughnut',data:{labels:['Pending','Confirmed','Completed','Cancelled'],datasets:[{data:[sc.pending,sc.confirmed,sc.completed,sc.cancelled],backgroundColor:['#F97316','#059669','#0EA5E9','#DC2626'],borderWidth:0,hoverOffset:8}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{family:'Poppins',size:11},padding:12,color:'#475569'}}},cutout:'65%'}});
+}
+
+/* ── Downloads ── */
+function downloadCSV(){
+  if(!REP.length){toast('No data to export','warn');return;}
+  const rows=[['#','Patient','Doctor','Date','Time','Reason','Fee','Status']];
+  REP.forEach((a,i)=>rows.push([i+1,a.patient_name||'',a.doctor_name||'',a.appt_date||'',a.appt_time||'',a.reason||'',a.consultation_fee||'',a.status||'']));
+  const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='carevo_report_'+new Date().toISOString().split('T')[0]+'.csv';a.click();URL.revokeObjectURL(url);
+  toast('CSV downloaded');
+}
+function downloadPDF(){
+  if(!REP.length){toast('No data to export','warn');return;}
+  const sc={pending:0,confirmed:0,completed:0,cancelled:0};let rev=0;
+  REP.forEach(a=>{const st=(a.status||'pending').toLowerCase();if(sc[st]!==undefined)sc[st]++;if(['confirmed','completed'].includes(st))rev+=parseFloat(a.consultation_fee||0);});
+  const from=el('rep-from')?.value||'All time',to=el('rep-to')?.value||'';
+  const rows=REP.map((a,i)=>`<tr><td>${i+1}</td><td>${a.patient_name||'—'}</td><td>${a.doctor_name||'—'}</td><td>${a.appt_date||'—'}</td><td>${a.appt_time||'—'}</td><td>${a.reason||'—'}</td><td>${fmtFee(a.consultation_fee)}</td><td>${a.status||'—'}</td></tr>`).join('');
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>CAREVO Report</title><style>body{font-family:Arial,sans-serif;padding:28px;color:#0F172A;}h1{font-size:20px;color:#023859;}.meta{font-size:11px;color:#94A3B8;margin-bottom:16px;}.stats{display:flex;gap:10px;margin-bottom:20px;}.stat{flex:1;background:#f8fafc;border-radius:8px;padding:10px 14px;text-align:center;}.stat h3{font-size:20px;font-weight:800;margin:0;}.stat p{font-size:10px;color:#94A3B8;margin:3px 0 0;}.rev-s{background:#059669;}.rev-s h3,.rev-s p{color:#fff;}table{width:100%;border-collapse:collapse;font-size:12px;}th{background:#0F172A;color:#fff;padding:9px 10px;text-align:left;}td{padding:8px 10px;border-bottom:1px solid #e2e8f0;}tr:nth-child(even) td{background:#f8fafc;}</style></head>
+  <body><h1>CAREVO — Appointment Report</h1><div class="meta">Period: ${from}${to?' to '+to:''} &nbsp;|&nbsp; Generated: ${new Date().toLocaleString()}</div>
+  <div class="stats"><div class="stat"><h3>${REP.length}</h3><p>Total</p></div><div class="stat"><h3>${sc.confirmed}</h3><p>Confirmed</p></div>
+  <div class="stat"><h3>${sc.completed}</h3><p>Completed</p></div><div class="stat"><h3>${sc.cancelled}</h3><p>Cancelled</p></div>
+  <div class="stat"><h3>${sc.pending}</h3><p>Pending</p></div><div class="stat rev-s"><h3>Rs.${rev.toLocaleString()}</h3><p>Revenue</p></div></div>
+  <table><thead><tr><th>#</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Reason</th><th>Fee</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></body></html>`;
+  const win=window.open('','_blank');win.document.write(html);win.document.close();win.onload=()=>win.print();
+  toast('PDF ready — Print → Save as PDF');
+}
+
+/* ── Data Loading ── */
+async function loadPatients(){
+  try{const r=await fetch(`${BASE}/admin/get-patients.php`);const j=await r.json();PATIENTS=j.data?.patients||j.patients||[];}catch(e){console.error('Patients:',e);}
+}
+async function loadDoctors(){
+  try{
+    const r=await fetch(`${BASE}/admin/get-doctors.php`);const j=await r.json();
+    DOCTORS=j.data?.doctors||j.doctors||[];
+    const specs=[...new Set(DOCTORS.filter(d=>d.is_approved==1||d.profile_complete==1).map(d=>d.specialization).filter(Boolean))];
+    const sf=el('doc-spec');if(sf)sf.innerHTML='<option value="">All Specializations</option>'+specs.map(s=>`<option value="${s}">${s}</option>`).join('');
+  }catch(e){console.error('Doctors:',e);}
+}
+async function loadAppts(){
+  try{const r=await fetch(`${BASE}/admin/get-appointments.php`);const j=await r.json();APPTS=j.data?.appointments||j.appointments||[];}catch(e){console.error('Appointments:',e);}
+}
+function doLogout(){
+  if(confirm('Log out of Admin Panel?')){
+    fetch('http://localhost/carevoBackend/api/auth/logout.php').finally(()=>{
+      window.location.href='login.html';
+    });
+  }
+}
+
+
+async function init(){
+  try{
+    const r=await fetch('http://localhost/carevoBackend/api/admin/check-session.php');
+    const j=await r.json();
+    if(j.status!=='success'){window.location.href='login.html';return;}
+  }catch(e){window.location.href='login.html';return;}
+  await Promise.all([loadPatients(),loadDoctors(),loadAppts()]);
+  updateStats();
+  renderPat();
+  renderPendDocs();
+  renderOvRecent();
+  renderOvPending();
+  setRep('month',document.querySelector('#pg-reports .filter-btn'));
+}
+init();
+</script>
+</body>
+</html>

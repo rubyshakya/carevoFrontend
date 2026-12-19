@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAREVO — Doctor Dashboard</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="js/carevo-api.js"></script>
+<style>
+:root{
+  --sb-bg:#023859;--sb-dark:#012d47;--sb-border:rgba(255,255,255,.08);
+  --brand:#0891B2;--brand2:#06B6D4;--brand-glow:rgba(8,145,178,.18);
+  --btn:#4F46E5;--btn-h:#4338CA;
+  --bg:#F0F4F8;--surface:#fff;--surface2:#E8EEF4;
+  --mint:#059669;--sky:#0EA5E9;--amber:#F97316;--violet:#7C3AED;--danger:#DC2626;--success:#10B981;
+  --tx1:#0F172A;--tx2:#475569;--tx3:#94A3B8;
+  --border:rgba(0,0,0,.07);--border2:rgba(0,0,0,.11);
+  --sh-sm:0 4px 14px rgba(2,56,89,.08);--sh-md:0 8px 28px rgba(2,56,89,.11);--sh-lg:0 20px 56px rgba(2,56,89,.15);
+  --sw:272px;--r:10px;--rm:16px;--rl:22px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--tx1);overflow-x:hidden;}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-thumb{background:rgba(8,145,178,.4);border-radius:99px;}
+.dash{display:flex;height:100vh;overflow:hidden;}
+.sidebar{width:var(--sw);background:var(--sb-bg);display:flex;flex-direction:column;position:fixed;height:100vh;z-index:100;overflow:hidden;flex-shrink:0;}
+.sidebar::before{content:'';position:absolute;top:-100px;left:-80px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(6,182,212,.22) 0%,transparent 65%);pointer-events:none;}
+.sidebar::after{content:'';position:absolute;bottom:-80px;right:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.06) 0%,transparent 65%);pointer-events:none;}
+.logo{padding:20px 18px 16px;display:flex;align-items:center;gap:11px;position:relative;z-index:1;}
+.logo-icon{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,#0891B2,#06B6D4);display:flex;align-items:center;justify-content:center;font-size:19px;color:#fff;flex-shrink:0;box-shadow:0 4px 14px rgba(8,145,178,.45);}
+.logo-text{display:flex;flex-direction:column;gap:2px;}
+.logo h3{font-size:17px;font-weight:800;color:#fff;letter-spacing:-.2px;line-height:1;}
+.logo h3 span{color:#67E8F9;}
+.logo-sub{font-size:9.5px;font-weight:500;color:rgba(255,255,255,.3);letter-spacing:1.4px;text-transform:uppercase;}
+.sb-sep{height:1px;background:var(--sb-border);margin:0 20px;position:relative;z-index:1;}
+.profile{padding:14px 20px 16px;display:flex;align-items:center;gap:12px;position:relative;z-index:1;}
+.prof-ava{width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,#0891B2,#0E7490);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:#fff;border:2px solid rgba(103,232,249,.4);box-shadow:0 3px 10px rgba(0,0,0,.25);flex-shrink:0;position:relative;}
+.status-dot{position:absolute;bottom:0;right:0;width:11px;height:11px;border-radius:50%;background:#34D399;border:2px solid var(--sb-bg);}
+.prof-txt{flex:1;min-width:0;}
+.prof-txt h4{font-size:14px;font-weight:700;color:#fff;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.prof-txt small{font-size:11.5px;color:rgba(255,255,255,.42);display:flex;align-items:center;gap:4px;margin-top:2px;}
+.prof-txt small::before{content:'';width:6px;height:6px;border-radius:50%;background:#34D399;flex-shrink:0;}
+.nav-label{font-size:9.5px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:rgba(255,255,255,.28);padding:14px 22px 5px;position:relative;z-index:1;}
+.sidebar ul{list-style:none;padding:4px 12px;position:relative;z-index:1;}
+.sidebar li{padding:12px 14px;border-radius:var(--r);cursor:pointer;display:flex;align-items:center;gap:13px;font-size:15px;font-weight:500;color:rgba(255,255,255,.52);transition:all .2s;position:relative;user-select:none;margin-bottom:3px;}
+.sidebar li i{font-size:18px;width:22px;flex-shrink:0;}
+.sidebar li:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.92);transform:translateX(4px);}
+.sidebar li.active{background:rgba(255,255,255,.13);color:#fff;font-weight:600;}
+.sidebar li.active i{color:#67E8F9;}
+.sidebar li.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:24px;background:linear-gradient(180deg,#67E8F9,#0891B2);border-radius:0 3px 3px 0;}
+.sidebar li.active{transform:none;}
+.sb-footer{margin-top:auto;padding:12px;position:relative;z-index:1;border-top:1px solid var(--sb-border);}
+.sb-footer li{color:rgba(255,255,255,.35);}
+.sb-footer li:hover{color:rgba(255,255,255,.75);background:rgba(255,255,255,.06);}
+.main{margin-left:var(--sw);width:calc(100% - var(--sw));height:100vh;overflow-y:auto;display:flex;flex-direction:column;}
+.top-bar{background:#fff;border-bottom:1px solid var(--border);padding:0 34px;height:82px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:90;box-shadow:0 1px 0 var(--border),0 4px 16px rgba(2,56,89,.05);}
+.tb-title{display:flex;align-items:center;gap:10px;}
+.tb-title-icon{width:46px;height:46px;border-radius:12px;background:var(--sb-bg);display:flex;align-items:center;justify-content:center;color:#67E8F9;font-size:20px;flex-shrink:0;}
+.tb-title-text{display:flex;flex-direction:column;gap:1px;}
+.tb-title-text strong{font-size:18px;font-weight:800;color:var(--tx1);line-height:1.2;}
+.tb-title-text span{font-size:12px;color:var(--tx3);font-weight:400;}
+.tb-right{display:flex;gap:10px;align-items:center;}
+.tb-date{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1.5px solid var(--border2);padding:11px 18px;border-radius:12px;}
+.tb-date i{font-size:16px;color:var(--brand);}
+.tb-date span{font-size:15px;font-weight:600;color:var(--tx1);white-space:nowrap;}
+.tb-time{display:flex;align-items:center;gap:9px;background:var(--sb-bg);padding:11px 20px;border-radius:12px;}
+.tb-time i{font-size:16px;color:#67E8F9;}
+.tb-time span{font-size:18px;font-weight:700;color:#fff;letter-spacing:1.2px;font-variant-numeric:tabular-nums;}
+.content{padding:28px 34px 60px;}
+section{margin-bottom:64px;scroll-margin-top:90px;}
+.sec-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.sec-head h2{font-size:20px;font-weight:700;display:flex;align-items:center;gap:9px;}
+.sec-head h2 i{color:var(--brand);}
+.welcome{background:linear-gradient(135deg,#012d47 0%,#023859 55%,#014e6e 100%);border-radius:18px;padding:40px 46px;margin-bottom:26px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden;border:1px solid rgba(103,232,249,.12);}
+.w-g1{position:absolute;top:-60px;right:-40px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(6,182,212,.18) 0%,transparent 60%);pointer-events:none;}
+.w-g2{position:absolute;bottom:-40px;left:40%;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(79,70,229,.1) 0%,transparent 65%);pointer-events:none;}
+.w-content{position:relative;z-index:1;}
+.w-content h1{font-size:38px;font-weight:800;color:#fff;line-height:1.12;letter-spacing:-.6px;margin-bottom:12px;}
+.w-content h1 em{font-style:normal;color:#67E8F9;}
+.w-content p{font-size:14px;color:rgba(255,255,255,.5);display:flex;align-items:center;gap:8px;}
+.w-content p i{color:#67E8F9;}
+.w-ava{position:relative;z-index:1;flex-shrink:0;}
+.w-ring{width:120px;height:120px;border-radius:50%;border:2px solid rgba(103,232,249,.28);padding:6px;display:flex;align-items:center;justify-content:center;}
+.w-inner{width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg,#0891B2,#0E7490);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:#fff;}
+.doc-strip{background:var(--surface);border-radius:var(--rm);border:1px solid var(--border);box-shadow:var(--sh-sm);padding:20px 24px;margin-bottom:22px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
+.ds-badge{padding:4px 14px;border-radius:50px;font-size:11.5px;font-weight:700;background:rgba(8,145,178,.1);color:var(--brand);border:1px solid rgba(8,145,178,.2);}
+.ds-info{flex:1;min-width:0;}
+.ds-info h3{font-size:16px;font-weight:700;color:var(--tx1);}
+.ds-info p{font-size:13px;color:var(--tx3);margin-top:3px;}
+.ds-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.dst{padding:3px 11px;border-radius:50px;font-size:11.5px;font-weight:600;}
+.dst-b{background:rgba(8,145,178,.1);color:var(--brand);}
+.dst-g{background:rgba(5,150,105,.1);color:var(--mint);}
+.dst-p{background:rgba(124,58,237,.1);color:var(--violet);}
+.dst-a{background:rgba(249,115,22,.1);color:var(--amber);}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:24px;}
+.stat-card{background:var(--surface);padding:22px;border-radius:var(--rm);border:1px solid var(--border);box-shadow:var(--sh-sm);position:relative;overflow:hidden;transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .22s;}
+.stat-card:hover{transform:translateY(-5px) scale(1.01);box-shadow:var(--sh-md);}
+.stat-ico{width:50px;height:50px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:23px;margin-bottom:15px;}
+.stat-card p{font-size:13px;font-weight:500;color:var(--tx3);margin-bottom:3px;}
+.stat-card h3{font-size:36px;font-weight:800;letter-spacing:-1.5px;margin-bottom:10px;}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;padding:5px 11px;border-radius:99px;}
+.pill.up{background:rgba(5,150,105,.1);color:var(--mint);}
+.pill.blue{background:rgba(14,165,233,.1);color:var(--sky);}
+.pill.purple{background:rgba(124,58,237,.1);color:var(--violet);}
+.pill.orange{background:rgba(249,115,22,.1);color:var(--amber);}
+.card{background:var(--surface);border-radius:var(--rm);border:1px solid var(--border);box-shadow:var(--sh-sm);overflow:hidden;}
+.card-head{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.card-head h3{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;}
+.card-head h3 i{color:var(--brand);}
+.appt-grid{display:grid;grid-template-columns:2fr 1fr;gap:18px;}
+.appt-row{display:flex;align-items:center;padding:14px 22px;border-bottom:1px solid var(--border);transition:background .18s;gap:14px;}
+.appt-row:last-child{border-bottom:none;}
+.appt-row:hover{background:var(--surface2);}
+.pat-ava{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff;flex-shrink:0;cursor:pointer;transition:transform .2s,box-shadow .2s;}
+.pat-ava:hover{transform:scale(1.1);box-shadow:0 4px 14px rgba(0,0,0,.2);}
+.pat-meta{flex:1;min-width:0;}
+.pat-meta strong{display:block;font-size:14.5px;font-weight:600;color:var(--tx1);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;}
+.pat-meta strong:hover{color:var(--brand);}
+.pat-meta small{font-size:12.5px;color:var(--tx3);}
+.time-tag{font-size:13px;font-weight:600;background:var(--surface2);border:1px solid var(--border2);padding:5px 12px;border-radius:8px;color:var(--tx2);white-space:nowrap;flex-shrink:0;}
+.status-pill{padding:4px 10px;border-radius:99px;font-size:11px;font-weight:600;flex-shrink:0;}
+.sp-pending{background:rgba(249,115,22,.1);color:var(--amber);}
+.sp-confirmed{background:rgba(5,150,105,.1);color:var(--mint);}
+.sp-completed{background:rgba(14,165,233,.1);color:var(--sky);}
+.sp-cancelled{background:rgba(220,38,38,.1);color:var(--danger);}
+.cal-widget{background:var(--surface);border-radius:var(--rm);border:1px solid var(--border);box-shadow:var(--sh-sm);padding:22px;}
+.cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+.cal-head h4{font-size:16px;font-weight:700;}
+.cal-navs{display:flex;gap:6px;}
+.cal-btn{width:32px;height:32px;border:1px solid var(--border2);background:var(--surface);border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--tx2);transition:all .18s cubic-bezier(.34,1.56,.64,1);}
+.cal-btn:hover{background:var(--brand);border-color:var(--brand);color:#fff;transform:scale(1.15);}
+.cal-wdays{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:11px;font-weight:600;color:var(--tx3);letter-spacing:.4px;margin-bottom:8px;}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;color:var(--tx2);transition:all .15s;position:relative;}
+.cal-day:hover{background:var(--surface2);}
+.cal-day.empty{pointer-events:none;opacity:.2;}
+.cal-day.today{background:var(--sb-bg);color:#fff;font-weight:700;box-shadow:0 3px 10px rgba(2,56,89,.3);}
+.cal-day.sel{background:var(--brand);color:#fff;}
+.req-row{display:flex;align-items:center;justify-content:space-between;padding:15px 22px;border-bottom:1px solid var(--border);transition:background .18s;}
+.req-row:last-child{border-bottom:none;}
+.req-row:hover{background:var(--surface2);}
+.badge-danger{display:inline-flex;align-items:center;padding:5px 14px;border-radius:99px;font-size:12.5px;font-weight:700;background:rgba(220,38,38,.1);color:var(--danger);}
+.row-acts{display:flex;gap:7px;flex-shrink:0;margin-left:4px;}
+.act-btn{width:32px;height:32px;border-radius:8px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:transform .18s cubic-bezier(.34,1.56,.64,1),background .15s;}
+.act-btn.ok{background:rgba(5,150,105,.1);color:var(--mint);}
+.act-btn.no{background:rgba(220,38,38,.1);color:var(--danger);}
+.act-btn.ok:hover{background:var(--mint);color:#fff;transform:scale(1.18);}
+.act-btn.no:hover{background:var(--danger);color:#fff;transform:scale(1.18);}
+.p2col{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+.p3col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px;}
+.pinfo{background:#f8fafc;border-radius:9px;padding:11px 13px;}
+.pinfo .pl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--tx3);margin-bottom:3px;}
+.pinfo .pv{font-size:13.5px;font-weight:600;color:var(--tx1);}
+.pinfo.full{grid-column:span 2;}
+.pinfo.full3{grid-column:span 3;}
+.htag{display:inline-block;padding:4px 12px;border-radius:50px;font-size:11.5px;font-weight:600;margin:3px 3px 3px 0;}
+.ht-b{background:rgba(8,145,178,.1);color:var(--brand);}
+.ht-p{background:rgba(124,58,237,.1);color:var(--violet);}
+.ht-g{background:rgba(5,150,105,.1);color:var(--mint);}
+.ht-r{background:rgba(220,38,38,.1);color:var(--danger);}
+.ht-a{background:rgba(249,115,22,.1);color:var(--amber);}
+.ht-x{background:var(--surface2);color:var(--tx2);}
+.set-card{background:var(--surface);border-radius:var(--rm);border:1px solid var(--border);box-shadow:var(--sh-sm);overflow:hidden;margin-bottom:14px;}
+.set-head{padding:18px 22px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none;transition:background .18s;font-size:15px;font-weight:700;color:var(--tx1);}
+.set-head:hover{background:var(--surface2);}
+.set-head .ti{color:var(--brand);margin-right:9px;font-size:16px;}
+.set-head .chev{font-size:12px;color:var(--tx3);transition:transform .3s;}
+.set-card .set-body{padding:0 22px;max-height:0;overflow:hidden;transition:max-height .38s ease,opacity .3s,padding .3s;opacity:0;}
+.set-card.open .set-body{border-top:1px solid var(--border);padding:0 22px 22px;max-height:1000px;opacity:1;}
+.set-card.open .chev{transform:rotate(180deg);}
+.form-group{margin-top:16px;}
+.form-group label{display:block;font-size:12.5px;font-weight:600;color:var(--tx2);letter-spacing:.25px;margin-bottom:6px;}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 14px;border:1.5px solid var(--border2);border-radius:var(--r);font-size:14px;font-family:'Poppins',sans-serif;color:var(--tx1);background:var(--surface);transition:all .2s;}
+.form-group input:focus,.form-group select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-glow);}
+.form-group-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.btn{padding:10px 20px;border:none;border-radius:var(--r);cursor:pointer;font-size:14px;font-weight:600;font-family:'Poppins',sans-serif;transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .18s;display:inline-flex;align-items:center;gap:7px;}
+.btn-primary{background:var(--btn);color:#fff;box-shadow:0 3px 12px rgba(79,70,229,.25);}
+.btn-primary:hover{background:var(--btn-h);transform:translateY(-2px);}
+.btn-ghost{background:var(--surface2);color:var(--tx2);border:1.5px solid var(--border2);}
+.btn-ghost:hover{background:var(--surface);transform:translateY(-2px);}
+
+/* ── REPORT STYLES ── */
+.report-filter-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:22px;}
+.report-filter-bar select,.report-filter-bar input{padding:9px 14px;border:1.5px solid var(--border2);border-radius:var(--r);font-size:13.5px;font-family:'Poppins',sans-serif;color:var(--tx1);background:#fff;outline:none;transition:border-color .2s;}
+.report-filter-bar select:focus,.report-filter-bar input:focus{border-color:var(--brand);}
+.report-btn{padding:9px 18px;border-radius:var(--r);border:none;cursor:pointer;font-size:13.5px;font-weight:600;font-family:'Poppins',sans-serif;display:inline-flex;align-items:center;gap:6px;transition:all .18s cubic-bezier(.34,1.56,.64,1);}
+.report-btn.primary{background:var(--sb-bg);color:#fff;}
+.report-btn.primary:hover{background:#012d47;transform:translateY(-2px);}
+.report-btn.export{background:rgba(5,150,105,.12);color:var(--mint);border:1px solid rgba(5,150,105,.25);}
+.report-btn.export:hover{background:var(--mint);color:#fff;transform:translateY(-2px);}
+.report-btn.print{background:rgba(79,70,229,.1);color:var(--btn);border:1px solid rgba(79,70,229,.2);}
+.report-btn.print:hover{background:var(--btn);color:#fff;transform:translateY(-2px);}
+.report-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.rstat{background:var(--surface);border-radius:var(--rm);border:1px solid var(--border);box-shadow:var(--sh-sm);padding:18px 20px;text-align:center;position:relative;overflow:hidden;}
+.rstat::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.rstat.c1::before{background:linear-gradient(90deg,#0891B2,#06B6D4);}
+.rstat.c2::before{background:linear-gradient(90deg,#059669,#10B981);}
+.rstat.c3::before{background:linear-gradient(90deg,#7C3AED,#8B5CF6);}
+.rstat.c4::before{background:linear-gradient(90deg,#F97316,#FB923C);}
+.rstat-ico{font-size:24px;margin-bottom:8px;}
+.rstat p{font-size:11.5px;font-weight:600;color:var(--tx3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px;}
+.rstat h3{font-size:30px;font-weight:800;letter-spacing:-1px;}
+.rstat small{font-size:11px;color:var(--tx3);}
+.report-grid{display:grid;grid-template-columns:3fr 2fr;gap:18px;margin-bottom:18px;}
+.report-chart-area{background:var(--surface);border-radius:var(--rm);border:1px solid var(--border);box-shadow:var(--sh-sm);padding:20px 22px;}
+.chart-title{font-size:14px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:7px;color:var(--tx1);}
+.chart-title i{color:var(--brand);}
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:140px;padding-bottom:24px;position:relative;}
+.bar-chart::after{content:'';position:absolute;bottom:24px;left:0;right:0;height:1px;background:var(--border2);}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;}
+.bar-col{width:100%;border-radius:5px 5px 0 0;min-height:4px;transition:height .5s ease,opacity .3s;position:relative;cursor:pointer;}
+.bar-col:hover{opacity:.8;}
+.bar-col .bar-tip{position:absolute;top:-28px;left:50%;transform:translateX(-50%);background:var(--sb-bg);color:#fff;font-size:10px;font-weight:700;padding:3px 7px;border-radius:5px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none;}
+.bar-col:hover .bar-tip{opacity:1;}
+.bar-label{font-size:10px;font-weight:600;color:var(--tx3);text-align:center;}
+.donut-wrap{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;}
+.donut-svg{filter:drop-shadow(0 4px 12px rgba(2,56,89,.12));}
+.donut-legend{display:flex;flex-direction:column;gap:7px;width:100%;}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:12px;}
+.legend-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
+.legend-lbl{flex:1;color:var(--tx2);font-weight:500;}
+.legend-val{font-weight:700;color:var(--tx1);}
+.report-table-card{background:var(--surface);border-radius:var(--rm);border:1px solid var(--border);box-shadow:var(--sh-sm);overflow:hidden;}
+.report-table{width:100%;border-collapse:collapse;}
+.report-table th{background:#f8fafc;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--tx3);padding:12px 18px;text-align:left;border-bottom:1px solid var(--border);}
+.report-table td{padding:13px 18px;font-size:13px;color:var(--tx1);border-bottom:1px solid var(--border);vertical-align:middle;}
+.report-table tr:last-child td{border-bottom:none;}
+.report-table tr:hover td{background:var(--surface2);}
+.view-pat-btn{padding:5px 12px;border-radius:7px;border:none;background:rgba(8,145,178,.1);color:var(--brand);font-size:11.5px;font-weight:600;font-family:'Poppins',sans-serif;cursor:pointer;transition:all .18s;}
+.view-pat-btn:hover{background:var(--brand);color:#fff;}
+
+/* ── PATIENT DETAIL MODAL ── */
+.modal{display:none;position:fixed;inset:0;z-index:1000;background:rgba(2,56,89,.55);backdrop-filter:blur(7px);}
+.modal.show{display:flex;align-items:center;justify-content:center;}
+.modal-box{background:var(--surface);width:600px;max-width:96vw;max-height:92vh;border-radius:var(--rl);box-shadow:var(--sh-lg);overflow:hidden;display:flex;flex-direction:column;animation:pu .3s cubic-bezier(.34,1.56,.64,1);}
+.modal-box.wide{width:700px;}
+@keyframes pu{from{transform:translateY(22px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+.mhead{padding:18px 22px;background:#023859;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:space-between;}
+.mhead h2{font-size:16px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px;}
+.mhead h2 i{color:#67E8F9;}
+.mclose{width:30px;height:30px;background:rgba(255,255,255,.1);border:none;border-radius:7px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.6);font-size:13px;}
+.mclose:hover{background:rgba(255,255,255,.18);color:#fff;}
+.mbody{padding:22px;overflow-y:auto;flex:1;}
+.det-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+.det-item label{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--tx3);margin-bottom:4px;}
+.det-item p{font-size:13px;font-weight:500;padding:8px 11px;background:var(--surface2);border-radius:var(--r);border-left:3px solid var(--brand);}
+.det-item.full{grid-column:span 2;}
+
+/* Patient profile top strip */
+.pat-profile-top{display:flex;align-items:center;gap:18px;margin-bottom:20px;padding:18px 20px;background:linear-gradient(135deg,#012d47,#023859);border-radius:var(--rm);position:relative;overflow:hidden;}
+.pat-profile-top::before{content:'';position:absolute;top:-30px;right:-30px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(6,182,212,.18) 0%,transparent 60%);}
+.pat-prof-ava{width:68px;height:68px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#fff;flex-shrink:0;border:2px solid rgba(103,232,249,.3);position:relative;z-index:1;}
+.pat-prof-info{position:relative;z-index:1;}
+.pat-prof-info h3{font-size:20px;font-weight:800;color:#fff;line-height:1.2;}
+.pat-prof-info p{font-size:13px;color:rgba(255,255,255,.55);margin-top:4px;}
+.pat-prof-info .pat-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.ptag{padding:3px 11px;border-radius:50px;font-size:11px;font-weight:700;}
+.ptag-r{background:rgba(220,38,38,.25);color:#fca5a5;}
+.ptag-b{background:rgba(8,145,178,.25);color:#67E8F9;}
+.ptag-g{background:rgba(5,150,105,.25);color:#6ee7b7;}
+
+/* Patient modal tabs */
+.pat-tabs{display:flex;gap:4px;margin-bottom:18px;background:var(--surface2);padding:4px;border-radius:10px;}
+.pat-tab{flex:1;padding:9px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:600;font-family:'Poppins',sans-serif;color:var(--tx3);background:transparent;transition:all .2s;}
+.pat-tab.active{background:#fff;color:var(--tx1);box-shadow:0 2px 8px rgba(2,56,89,.1);}
+.pat-tab-content{display:none;}
+.pat-tab-content.active{display:block;}
+
+.vital-row-m{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
+.vital-box-m{background:#f8fafc;border-radius:10px;padding:13px;text-align:center;border:1px solid var(--border);}
+.vital-box-m i{font-size:18px;display:block;margin-bottom:5px;}
+.vital-box-m h4{font-size:16px;font-weight:700;color:var(--tx1);}
+.vital-box-m span{font-size:10.5px;color:var(--tx3);font-weight:500;}
+
+.hist-row{display:flex;align-items:flex-start;gap:13px;padding:12px 0;border-bottom:1px solid var(--border);}
+.hist-row:last-child{border-bottom:none;}
+.hist-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+.hist-content strong{font-size:13.5px;font-weight:600;color:var(--tx1);}
+.hist-content p{font-size:12px;color:var(--tx3);margin-top:2px;}
+.hist-date{font-size:11.5px;color:var(--tx3);margin-left:auto;flex-shrink:0;font-weight:600;white-space:nowrap;}
+
+.past-appt-row{display:flex;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);gap:12px;}
+.past-appt-row:last-child{border-bottom:none;}
+.past-appt-status{padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;flex-shrink:0;}
+
+.toast{position:fixed;top:90px;right:22px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--success);padding:13px 18px;border-radius:12px;box-shadow:var(--sh-lg);z-index:9999;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500;animation:ti .3s cubic-bezier(.34,1.56,.64,1);}
+.toast.err{border-left-color:var(--danger);}
+.toast.warn{border-left-color:var(--amber);}
+.toast i{font-size:17px;}
+.toast:not(.err):not(.warn) i{color:var(--success);}
+.toast.err i{color:var(--danger);}
+.toast.warn i{color:var(--amber);}
+@keyframes ti{from{transform:translateX(90px);opacity:0}to{transform:none;opacity:1}}
+
+@media(max-width:1280px){.stats-grid{grid-template-columns:repeat(2,1fr);}.report-stats{grid-template-columns:repeat(2,1fr);}.report-grid{grid-template-columns:1fr;}}
+@media(max-width:1100px){:root{--sw:240px;}.appt-grid{grid-template-columns:1fr;}.content{padding:22px 22px 60px;}.top-bar{padding:0 22px;}}
+@media(max-width:900px){:root{--sw:72px;}.sidebar li span,.logo h3,.prof-txt,.nav-label,.logo-sub{display:none;}.logo{padding:20px 16px;justify-content:center;}.profile{justify-content:center;padding:14px 16px;}.sidebar ul{padding:3px 8px;}.sidebar li{justify-content:center;padding:11px 10px;}.sidebar li i{width:auto;}.sidebar li.active::before{display:none;}.sb-footer{padding:8px;}.stats-grid{grid-template-columns:repeat(2,1fr);}.w-ava{display:none;}.w-content h1{font-size:26px;}.report-stats{grid-template-columns:1fr 1fr;}}
+@media(max-width:600px){:root{--sw:0px;}.sidebar{display:none;}.main{margin-left:0;width:100%;}.stats-grid,.report-stats{grid-template-columns:1fr 1fr;}.content{padding:16px 14px 60px;}.top-bar{padding:0 16px;height:64px;}.welcome{padding:24px;}.w-ava{display:none;}.w-content h1{font-size:22px;}.p2col,.p3col{grid-template-columns:1fr;}.pinfo.full,.pinfo.full3{grid-column:span 1;}.form-group-row{grid-template-columns:1fr;}.det-grid{grid-template-columns:1fr;}.det-item.full{grid-column:span 1;}.report-filter-bar{flex-direction:column;align-items:stretch;}.vital-row-m{grid-template-columns:1fr 1fr;}}
+
+/* Print styles */
+@media print{
+  .sidebar,.top-bar,.report-filter-bar,.no-print{display:none!important;}
+  .main{margin-left:0!important;width:100%!important;}
+  body{background:#fff;}
+  .content{padding:0!important;}
+  section:not(#reports){display:none!important;}
+  #reports{display:block!important;}
+  .report-table-card,.report-chart-area,.rstat{box-shadow:none!important;border:1px solid #ddd!important;}
+  .print-header{display:block!important;}
+}
+.print-header{display:none;margin-bottom:20px;}
+.print-header h2{font-size:22px;font-weight:800;}
+.print-header p{font-size:13px;color:#666;margin-top:4px;}
+</style>
+</head>
+<body>
+<div class="dash">
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-icon"><i class="bi bi-heart-pulse-fill"></i></div>
+    <div class="logo-text"><h3>CARE<span>VO</span></h3><span class="logo-sub">Doctor Portal</span></div>
+  </div>
+  <div class="sb-sep"></div>
+  <div class="profile">
+    <div class="prof-ava" id="sbAva">D<div class="status-dot"></div></div>
+    <div class="prof-txt"><h4 id="sbName">Doctor</h4><small id="sbSpec">Online</small></div>
+  </div>
+  <div class="sb-sep"></div>
+  <div class="nav-label">Main</div>
+  <ul>
+    <li class="active" onclick="nav('dashboard',this)"><i class="bi bi-grid-fill"></i><span>Dashboard</span></li>
+    <li onclick="nav('appointments',this)"><i class="bi bi-calendar-check"></i><span>Appointments</span></li>
+    <li onclick="nav('joinrequest',this)"><i class="bi bi-person-plus-fill"></i><span>Join Requests</span></li>
+    <li onclick="nav('reports',this)"><i class="bi bi-bar-chart-fill"></i><span>Reports</span></li>
+    <li onclick="nav('myProfile',this)"><i class="bi bi-person-badge"></i><span>My Profile</span></li>
+    <li onclick="nav('settings',this)"><i class="bi bi-gear-fill"></i><span>Settings</span></li>
+  </ul>
+  <ul class="sb-footer">
+    <li onclick="doLogout()"><i class="bi bi-box-arrow-right"></i><span>Logout</span></li>
+  </ul>
+</aside>
+<main class="main">
+  <div class="top-bar">
+    <div class="tb-title">
+      <div class="tb-title-icon"><i class="bi bi-heart-pulse-fill"></i></div>
+      <div class="tb-title-text"><strong>CAREVO</strong><span id="tbSub">Doctor Dashboard</span></div>
+    </div>
+    <div class="tb-right">
+      <div class="tb-date"><i class="bi bi-calendar3"></i><span id="tdate">—</span></div>
+      <div class="tb-time"><i class="bi bi-clock-fill"></i><span id="clk">—</span></div>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <section id="dashboard">
+      <div class="welcome">
+        <div class="w-g1"></div><div class="w-g2"></div>
+        <div class="w-content">
+          <h1 id="wGreet">Good Morning,<br><em>Doctor!</em></h1>
+          <p><i class="bi bi-clipboard2-pulse"></i>&nbsp;Here's your practice overview for today.</p>
+        </div>
+        <div class="w-ava"><div class="w-ring"><div class="w-inner" id="wAva">D</div></div></div>
+      </div>
+      <div class="doc-strip" id="docStrip" style="display:none;">
+        <div class="prof-ava" id="stripAva" style="width:54px;height:54px;border-radius:14px;font-size:18px;border:none;">D</div>
+        <div class="ds-info">
+          <h3 id="stripName">—</h3><p id="stripSpec">—</p>
+          <div class="ds-tags" id="stripTags"></div>
+        </div>
+        <span class="ds-badge"><i class="bi bi-patch-check-fill"></i> Verified Doctor</span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-ico" style="background:rgba(5,150,105,.1);color:var(--mint);"><i class="bi bi-calendar-check-fill"></i></div>
+          <p>Today's Slots</p>
+          <h3 id="totalAppts" style="color:var(--mint);">0</h3>
+          <span class="pill up"><i class="bi bi-check2-circle"></i>Used / Limit</span>
+        </div>
+        <div class="stat-card">
+          <div class="stat-ico" style="background:rgba(249,115,22,.1);color:var(--amber);"><i class="bi bi-clock-fill"></i></div>
+          <p>Next Appointment In</p>
+          <h3 id="cdown" style="color:var(--amber);font-size:28px;letter-spacing:-.5px;">—:——</h3>
+          <span class="pill orange"><i class="bi bi-hourglass-split"></i>Countdown</span>
+        </div>
+        <div class="stat-card">
+          <div class="stat-ico" style="background:rgba(124,58,237,.1);color:var(--violet);"><i class="bi bi-hospital-fill"></i></div>
+          <p>Hospital</p>
+          <h3 id="statHospital" style="color:var(--violet);font-size:15px;letter-spacing:0;margin-top:8px;">—</h3>
+          <span class="pill purple"><i class="bi bi-geo-alt"></i>Primary</span>
+        </div>
+        <div class="stat-card">
+          <div class="stat-ico" style="background:rgba(14,165,233,.1);color:var(--sky);"><i class="bi bi-person-plus-fill"></i></div>
+          <p>Pending Requests</p>
+          <h3 id="reqCount" style="color:var(--sky);">0</h3>
+          <span class="pill blue"><i class="bi bi-hourglass-split"></i>Awaiting review</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- APPOINTMENTS -->
+    <section id="appointments">
+      <div class="sec-head"><h2><i class="bi bi-calendar-check"></i> Appointments</h2></div>
+      <div class="appt-grid">
+        <div class="card">
+          <div class="card-head"><h3><i class="bi bi-list-ul"></i> Appointment List</h3></div>
+          <div id="apptList"></div>
+        </div>
+        <div class="cal-widget">
+          <div class="cal-head">
+            <h4 id="calTitle">—</h4>
+            <div class="cal-navs">
+              <button class="cal-btn" onclick="changeMonth(-1)"><i class="bi bi-chevron-left"></i></button>
+              <button class="cal-btn" onclick="changeMonth(1)"><i class="bi bi-chevron-right"></i></button>
+            </div>
+          </div>
+          <div class="cal-wdays"><div>Su</div><div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div></div>
+          <div class="cal-days" id="calDays"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- JOIN REQUESTS -->
+    <section id="joinrequest">
+      <div class="sec-head">
+        <h2><i class="bi bi-person-plus-fill"></i> Patient Join Requests</h2>
+        <span id="pendBadge" class="badge-danger">0 Pending</span>
+      </div>
+      <div class="card" id="reqBox"></div>
+    </section>
+
+    <!-- ══════════════ REPORTS ══════════════ -->
+    <section id="reports">
+      <div class="print-header">
+        <h2>CAREVO — Practice Report</h2>
+        <p id="printMeta">Generated by Dr. — &nbsp;|&nbsp; Printed on —</p>
+      </div>
+      <div class="sec-head no-print">
+        <h2><i class="bi bi-bar-chart-fill"></i> Reports &amp; Analytics</h2>
+        <div style="display:flex;gap:8px;">
+          <button class="report-btn export" onclick="exportCSV()"><i class="bi bi-download"></i> Export CSV</button>
+          <button class="report-btn print" onclick="printReport()"><i class="bi bi-printer-fill"></i> Print</button>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="report-filter-bar no-print">
+        <select id="repPeriod" onchange="buildReport()">
+          <option value="7">Last 7 Days</option>
+          <option value="30" selected>Last 30 Days</option>
+          <option value="90">Last 90 Days</option>
+          <option value="365">This Year</option>
+        </select>
+        <input type="date" id="repFrom" onchange="buildReport()" placeholder="From">
+        <input type="date" id="repTo" onchange="buildReport()" placeholder="To">
+        <button class="report-btn primary" onclick="buildReport()"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+      </div>
+
+      <!-- Summary Stats -->
+      <div class="report-stats">
+        <div class="rstat c1">
+          <div class="rstat-ico">📅</div>
+          <p>Total Appointments</p>
+          <h3 id="rTotalAppts" style="color:var(--brand);">0</h3>
+          <small>in selected period</small>
+        </div>
+        <div class="rstat c2">
+          <div class="rstat-ico">✅</div>
+          <p>Completed</p>
+          <h3 id="rCompleted" style="color:var(--mint);">0</h3>
+          <small id="rCompletedPct">0% completion rate</small>
+        </div>
+        <div class="rstat c3">
+          <div class="rstat-ico">👥</div>
+          <p>Unique Patients</p>
+          <h3 id="rUniquePatients" style="color:var(--violet);">0</h3>
+          <small>distinct patients seen</small>
+        </div>
+        <div class="rstat c4">
+          <div class="rstat-ico">💰</div>
+          <p>Est. Revenue</p>
+          <h3 id="rRevenue" style="color:var(--amber);font-size:20px;letter-spacing:-.5px;">Rs. 0</h3>
+          <small>based on completed visits</small>
+        </div>
+      </div>
+
+      <!-- Chart + Donut -->
+      <div class="report-grid">
+        <div class="report-chart-area">
+          <div class="chart-title"><i class="bi bi-bar-chart-line"></i> Appointments Over Time</div>
+          <div class="bar-chart" id="repBarChart"></div>
+        </div>
+        <div class="report-chart-area">
+          <div class="chart-title"><i class="bi bi-pie-chart"></i> Status Breakdown</div>
+          <div class="donut-wrap">
+            <svg class="donut-svg" width="130" height="130" viewBox="0 0 130 130" id="donutSvg"></svg>
+            <div class="donut-legend" id="donutLegend"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Patient Visit Table -->
+      <div class="report-table-card">
+        <div class="card-head">
+          <h3><i class="bi bi-table"></i> Patient Visit Log</h3>
+          <input type="text" id="repSearch" placeholder="Search patient..." style="padding:7px 12px;border:1.5px solid var(--border2);border-radius:8px;font-size:13px;font-family:'Poppins',sans-serif;width:200px;outline:none;" oninput="filterRepTable(this.value)">
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="report-table" id="repTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Patient</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th class="no-print">Action</th>
+              </tr>
+            </thead>
+            <tbody id="repTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <!-- ══════════════ END REPORTS ══════════════ -->
+
+    <!-- MY PROFILE -->
+    <section id="myProfile">
+      <div class="sec-head"><h2><i class="bi bi-person-badge"></i> My Professional Profile</h2></div>
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-head"><h3><i class="bi bi-person-circle"></i> Personal Details</h3></div>
+        <div style="padding:18px 20px;"><div class="p2col" id="profPersonal"></div></div>
+      </div>
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-head"><h3><i class="bi bi-award"></i> Qualifications & Specialization</h3></div>
+        <div style="padding:18px 20px;">
+          <div class="p3col" id="profQuals" style="margin-bottom:16px;"></div>
+          <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--tx3);margin-bottom:8px;">Sub-Specializations</div>
+          <div id="profSubspec"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-head"><h3><i class="bi bi-hospital"></i> Hospital & Clinic</h3></div>
+        <div style="padding:18px 20px;"><div class="p2col" id="profHospital"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3><i class="bi bi-clock"></i> Availability & Consultation</h3></div>
+        <div style="padding:18px 20px;">
+          <div class="p3col" id="profAvail" style="margin-bottom:16px;"></div>
+          <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--tx3);margin-bottom:8px;">Available Days</div>
+          <div id="profDays"></div>
+          <div id="profBioWrap" style="margin-top:16px;display:none;">
+            <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--tx3);margin-bottom:8px;">Professional Bio</div>
+            <div class="pinfo" id="profBio"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="settings">
+      <div class="sec-head"><h2><i class="bi bi-gear-fill"></i> Settings</h2></div>
+      <div class="set-card" id="sc-profile">
+        <div class="set-head" onclick="toggleSet('sc-profile')">
+          <span><i class="bi bi-person-circle ti"></i>Profile Settings</span>
+          <i class="bi bi-chevron-down chev"></i>
+        </div>
+        <div class="set-body">
+          <div class="form-group-row">
+            <div class="form-group"><label>Full Name</label><input type="text" id="setName" placeholder="Dr. ..."></div>
+            <div class="form-group"><label>Email Address</label><input type="email" id="setEmail" placeholder="doctor@..."></div>
+          </div>
+          <div class="form-group-row">
+            <div class="form-group"><label>Phone Number</label><input type="tel" id="setPhone" placeholder="+977 98..."></div>
+            <div class="form-group"><label>NMC License No.</label><input type="text" id="setLicense" placeholder="NMC-..."></div>
+          </div>
+          <div class="form-group-row">
+            <div class="form-group"><label>Consultation Fee (Rs.)</label><input type="text" id="setFee" placeholder="1000"></div>
+            <div class="form-group"><label>Languages</label><input type="text" id="setLangs" placeholder="Nepali, English"></div>
+          </div>
+        </div>
+      </div>
+      <div class="set-card" id="sc-hospital">
+        <div class="set-head" onclick="toggleSet('sc-hospital')">
+          <span><i class="bi bi-hospital ti"></i>Hospital & Clinic</span>
+          <i class="bi bi-chevron-down chev"></i>
+        </div>
+        <div class="set-body">
+          <div class="form-group-row">
+            <div class="form-group"><label>Primary Hospital</label><input type="text" id="setHosp" placeholder="Hospital name"></div>
+            <div class="form-group"><label>Hospital Location</label><input type="text" id="setHospLoc" placeholder="Location"></div>
+          </div>
+          <div class="form-group-row">
+            <div class="form-group"><label>Private Clinic (optional)</label><input type="text" id="setClinic" placeholder="Clinic name"></div>
+            <div class="form-group"><label>Clinic Location</label><input type="text" id="setClinicLoc" placeholder="Location"></div>
+          </div>
+        </div>
+      </div>
+      <div class="set-card" id="sc-security">
+        <div class="set-head" onclick="toggleSet('sc-security')">
+          <span><i class="bi bi-shield-lock ti"></i>Security</span>
+          <i class="bi bi-chevron-down chev"></i>
+        </div>
+        <div class="set-body">
+          <div style="max-width:480px;">
+            <div class="form-group"><label>Current Password</label><input type="password" id="curPwd" placeholder="••••••••"></div>
+            <div class="form-group"><label>New Password</label><input type="password" id="newPwd" placeholder="••••••••"></div>
+            <div class="form-group"><label>Confirm New Password</label><input type="password" id="conPwd" placeholder="••••••••"></div>
+            <button class="btn btn-primary" style="width:100%;margin-top:16px;" onclick="savePwd()"><i class="bi bi-shield-check"></i> Update Password</button>
+          </div>
+        </div>
+      </div>
+      <div class="set-card" id="sc-slots">
+        <div class="set-head" onclick="toggleSet('sc-slots')">
+          <span><i class="bi bi-calendar2-check ti"></i>Slot Limits</span>
+          <i class="bi bi-chevron-down chev"></i>
+        </div>
+        <div class="set-body">
+          <div class="form-group-row">
+            <div class="form-group"><label>Max Patients Per Day</label><input type="number" id="setMaxDay" placeholder="20" min="1" max="100"></div>
+            <div class="form-group"><label>Max Patients Per Hour</label><input type="number" id="setMaxHour" placeholder="3" min="1" max="20"></div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:16px;" onclick="saveSlotLimits()"><i class="bi bi-check-circle"></i> Save Slot Settings</button>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:22px;padding:11px 32px;" onclick="saveAll()"><i class="bi bi-check-circle"></i> Save All Changes</button>
+    </section>
+
+  </div>
+</main>
+</div>
+
+<!-- ══ PATIENT DETAIL MODAL ══ -->
+<div id="patModal" class="modal">
+  <div class="modal-box wide">
+    <div class="mhead">
+      <h2><i class="bi bi-person-circle"></i> <span id="patModalTitle">Patient Details</span></h2>
+      <button class="mclose" onclick="closePatModal()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="mbody" id="patModalBody">
+      <div style="padding:40px;text-align:center;color:var(--tx3);">
+        <div style="font-size:28px;margin-bottom:10px;">⏳</div>
+        Loading patient details...
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function tick(){var el=document.getElementById('clk');if(el) el.textContent=new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});setTimeout(tick,1000);})();
+(function(){var d=new Date(),dy=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],mn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];var el=document.getElementById('tdate');if(el) el.textContent=dy[d.getDay()]+', '+mn[d.getMonth()]+' '+String(d.getDate()).padStart(2,'0')+' '+d.getFullYear();})();
+
+function set(id,val){var el=document.getElementById(id);if(el) el.textContent=val||'—';}
+function pi(lbl,val,cls){return '<div class="pinfo'+(cls?' '+cls:'')+'"><div class="pl">'+lbl+'</div><div class="pv">'+(val||'—')+'</div></div>';}
+
+function formatFee(val){
+  if(val===null||val===undefined||val==='') return null;
+  var str=String(val).trim();
+  if(!str||str==='0') return null;
+  if(str.toLowerCase().startsWith('rs')) return str;
+  return 'Rs. '+str;
+}
+
+var CURRENT_DOC={};
+var ALL_APPTS=[];
+var avaBgs=['linear-gradient(135deg,#0891B2,#06B6D4)','linear-gradient(135deg,#059669,#10B981)','linear-gradient(135deg,#7C3AED,#8B5CF6)','linear-gradient(135deg,#0EA5E9,#38BDF8)','linear-gradient(135deg,#D97706,#F59E0B)','linear-gradient(135deg,#DC2626,#F87171)'];
+
+function populate(D){
+  if(!D||!D.name) return;
+  CURRENT_DOC=D;
+  var name=D.name;
+  var first=name.replace(/^Dr\.?\s*/i,'').split(' ')[0];
+  var ini=name.replace(/^Dr\.?\s*/i,'').charAt(0).toUpperCase();
+  var hr=new Date().getHours(),g=hr<12?'Good Morning':hr<17?'Good Afternoon':'Good Evening';
+  var wg=document.getElementById('wGreet');
+  if(wg) wg.innerHTML=g+',<br><em>Dr. '+first+'!</em>';
+  set('sbName',name);set('sbSpec',D.specialization||'Physician');
+  var sa=document.getElementById('sbAva');if(sa) sa.innerHTML=ini+'<div class="status-dot"></div>';
+  set('wAva',ini);set('tbSub','Welcome back, Dr. '+first);
+  var strip=document.getElementById('docStrip');if(strip) strip.style.display='flex';
+  set('stripName',name);
+  set('stripSpec',[D.specialization,D.experience_years?D.experience_years+' yrs exp':null,D.hospital].filter(Boolean).join(' · '));
+  var sa2=document.getElementById('stripAva');if(sa2) sa2.textContent=ini;
+  var tags=document.getElementById('stripTags');
+  if(tags){var t='';var edu=D.education||D.degree||'';if(edu) t+='<span class="dst dst-b">'+edu.split(',')[0]+'</span>';if(D.specialization) t+='<span class="dst dst-g">'+D.specialization+'</span>';if(D.license_number) t+='<span class="dst dst-p">'+D.license_number+'</span>';if(D.hospital) t+='<span class="dst dst-a"><i class="bi bi-hospital" style="font-size:10px;"></i> '+D.hospital+'</span>';tags.innerHTML=t;}
+  set('statHospital',D.hospital||'—');
+  var pp=document.getElementById('profPersonal');if(pp) pp.innerHTML=pi('Full Name',D.name)+pi('Phone',D.phone)+pi('Email',D.email,'full')+pi('Gender',D.gender)+pi('Date of Birth',D.dob)+pi('Age',D.age?D.age+' years':null)+pi('Address',D.address,'full');
+  var pq=document.getElementById('profQuals');if(pq) pq.innerHTML=pi('Education',D.education,'full3')+pi('Specialization',D.specialization)+pi('Experience',D.experience_years?D.experience_years+' years':null)+pi('NMC License',D.license_number);
+  var ps=document.getElementById('profSubspec');if(ps){if(D.subspec&&D.subspec.length) ps.innerHTML=D.subspec.map(function(s){return '<span class="htag ht-p">'+s+'</span>';}).join('');else ps.innerHTML='<span class="htag ht-b">'+(D.specialization||'General Practice')+'</span>';}
+  var ph=document.getElementById('profHospital');if(ph) ph.innerHTML=pi('Primary Hospital',D.hospital)+pi('Hospital Location',D.hospLoc)+pi('Private Clinic',D.clinic||'None')+pi('Clinic Location',D.clinicLoc||'—');
+  var feeRaw=D.consultation_fee!==undefined?D.consultation_fee:D.fee;
+  var feeDisplay=formatFee(feeRaw);
+  var pa=document.getElementById('profAvail');if(pa) pa.innerHTML=pi('Consultation Fee',feeDisplay)+pi('Duration',D.duration)+pi('Languages',D.languages||D.langs);
+  var pd=document.getElementById('profDays');if(pd){if(D.availDays&&D.availDays.length) pd.innerHTML=D.availDays.map(function(d){return '<span class="htag ht-g">'+d+'</span>';}).join('');else if(D.availability) pd.innerHTML='<span class="htag ht-g">'+D.availability+'</span>';else pd.innerHTML='<span class="htag ht-b">Not specified</span>';}
+  var bio=D.about||D.bio||'';if(bio){var bw=document.getElementById('profBioWrap');var pb=document.getElementById('profBio');if(bw) bw.style.display='block';if(pb) pb.innerHTML='<div class="pv">'+bio+'</div>';}
+  var sn=document.getElementById('setName');if(sn) sn.value=D.name||'';
+  var se=document.getElementById('setEmail');if(se) se.value=D.email||'';
+  var sp=document.getElementById('setPhone');if(sp) sp.value=D.phone||'';
+  var sf=document.getElementById('setFee');if(sf) sf.value=(feeRaw&&String(feeRaw)!=='0')?String(feeRaw).replace(/^Rs\.?\s*/i,''):'';
+  var sl=document.getElementById('setLicense');if(sl) sl.value=D.license_number||D.license||'';
+  var sla=document.getElementById('setLangs');if(sla) sla.value=D.languages||D.langs||'';
+  var sh=document.getElementById('setHosp');if(sh) sh.value=D.hospital||'';
+  var shl=document.getElementById('setHospLoc');if(shl) shl.value=D.hospLoc||'';
+  var sc2=document.getElementById('setClinic');if(sc2) sc2.value=D.clinic||'';
+  var scl=document.getElementById('setClinicLoc');if(scl) scl.value=D.clinicLoc||'';
+}
+
+function nav(id,el){
+  var sec=document.getElementById(id);if(sec) sec.scrollIntoView({behavior:'smooth',block:'start'});
+  document.querySelectorAll('.sidebar li').forEach(function(l){l.classList.remove('active');});
+  if(el) el.classList.add('active');
+  if(id==='reports') buildReport();
+}
+
+// ══════════ APPOINTMENTS ══════════
+function renderAppointments(appointments){
+  var box=document.getElementById('apptList');if(!box) return;
+  ALL_APPTS=appointments;
+  var pending=appointments.filter(function(a){return a.status==='pending';});
+  set('reqCount',pending.length);
+  var pb=document.getElementById('pendBadge');if(pb) pb.textContent=pending.length+' Pending';
+  if(!appointments.length){
+    box.innerHTML='<div style="padding:40px;text-align:center;color:var(--tx3);font-size:14px;"><i class="bi bi-calendar-x" style="font-size:32px;display:block;margin-bottom:10px;"></i>No appointments yet</div>';
+    renderReqs(pending);buildReport();return;
+  }
+  box.innerHTML=appointments.map(function(a,i){
+    var pname=a.patient_name||'Patient';
+    var ini=pname.charAt(0).toUpperCase();
+    var st=(a.status||'pending').toLowerCase();
+    var pid=a.patient_id||a.user_id||null;
+    return '<div class="appt-row" id="arow-'+a.id+'">'
+      +'<div class="pat-ava" style="background:'+avaBgs[i%avaBgs.length]+';" onclick="openPatientModal('+JSON.stringify(a).replace(/"/g,'&quot;')+')" title="View patient details">'+ini+'</div>'
+      +'<div class="pat-meta"><strong onclick="openPatientModal('+JSON.stringify(a).replace(/"/g,'&quot;')+')">'+pname+'</strong><small>'+(a.reason||'Consultation')+(a.appt_date?' · '+a.appt_date:'')+(a.age?' · '+a.age+' yrs':'')+'</small></div>'
+      +(a.appt_time?'<span class="time-tag">'+a.appt_time+'</span>':'')
+      +'<span class="status-pill sp-'+st+'" id="spill-'+a.id+'">'+st+'</span>'
+      +(st==='pending'?'<div class="row-acts"><button class="act-btn ok" onclick="updateAppt('+a.id+',\'confirmed\')" title="Confirm"><i class="bi bi-check-lg"></i></button><button class="act-btn no" onclick="updateAppt('+a.id+',\'cancelled\')" title="Reject"><i class="bi bi-x-lg"></i></button></div>'
+        :(st==='confirmed'?'<div class="row-acts"><button class="act-btn ok" onclick="updateAppt('+a.id+',\'completed\')" title="Mark Complete" style="background:rgba(14,165,233,.1);color:var(--sky);"><i class="bi bi-check2-all"></i></button></div>':''))
+      +'</div>';
+  }).join('');
+  renderReqs(pending);
+  buildReport();
+}
+
+async function updateAppt(apptId,newStatus){
+  var label=newStatus==='confirmed'?'Confirm':newStatus==='cancelled'?'Reject':'Mark Complete';
+  if(!confirm(label+' this appointment?')) return;
+  var user=JSON.parse(sessionStorage.getItem('carevoUser')||'{}');
+  try{var res=await fetch('http://localhost/carevoBackend/api/appointments/appointments-update.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:user.user_id,appointment_id:apptId,status:newStatus})});var data=await res.json();if(data.status==='success'){showToast('Appointment '+newStatus);loadAppointments(user.user_id);}else showToast(data.message||'Update failed','err');}catch(e){showToast('Network error','err');}
+}
+
+async function loadAppointments(userId){
+  try{var res=await fetch('http://localhost/carevoBackend/api/appointments/get.php?user_id='+userId);var data=await res.json();if(data.status==='success') renderAppointments(data.data.appointments||[]);}catch(e){console.error('Appointments load error:',e);}
+}
+
+var reqs=[];
+function renderReqs(pendingAppts){
+  var b=document.getElementById('reqBox');if(!b) return;
+  reqs=pendingAppts||ALL_APPTS.filter(function(a){return a.status==='pending';});
+  set('reqCount',reqs.length);
+  var el=document.getElementById('pendBadge');if(el) el.textContent=reqs.length+' Pending';
+  if(!reqs.length){b.innerHTML='<div style="padding:40px;text-align:center;color:var(--tx3);font-size:14px;"><i class="bi bi-check2-circle" style="font-size:30px;display:block;margin-bottom:9px;color:var(--success);"></i>No pending requests</div>';return;}
+  b.innerHTML=reqs.map(function(a,i){
+    var pname=a.patient_name||'Patient';
+    var details=[a.reason,a.appt_date,a.appt_time,a.age?a.age+' yrs':null,a.gender,a.blood_group].filter(Boolean).join(' · ');
+    return '<div class="req-row" id="reqrow-'+a.id+'"><div style="display:flex;align-items:center;gap:13px;flex:1"><div class="pat-ava" style="background:'+avaBgs[i%avaBgs.length]+';font-size:15px;font-weight:700;" onclick="openPatientModal('+JSON.stringify(a).replace(/"/g,'&quot;')+')" title="View patient">'+pname.charAt(0)+'</div><div class="pat-meta"><strong onclick="openPatientModal('+JSON.stringify(a).replace(/"/g,'&quot;')+')">'+pname+'</strong><small>'+details+'</small></div></div><div class="row-acts"><button class="act-btn ok" onclick="updateAppt('+a.id+',\'confirmed\')"><i class="bi bi-check-lg"></i></button><button class="act-btn no" onclick="updateAppt('+a.id+',\'cancelled\')"><i class="bi bi-x-lg"></i></button></div></div>';
+  }).join('');
+}
+
+// ══════════ PATIENT DETAIL MODAL ══════════
+async function openPatientModal(appt){
+  if(typeof appt==='string') try{appt=JSON.parse(appt);}catch(e){}
+  var modal=document.getElementById('patModal');
+  var body=document.getElementById('patModalBody');
+  set('patModalTitle','Patient: '+(appt.patient_name||'Unknown'));
+  modal.classList.add('show');
+
+  var pname=appt.patient_name||'Patient';
+  var ini=pname.charAt(0).toUpperCase();
+  var bg=avaBgs[Math.floor(Math.random()*avaBgs.length)];
+
+  // Show loading state
+  body.innerHTML='<div style="padding:40px;text-align:center;color:var(--tx3);"><div style="font-size:32px;margin-bottom:12px;">⏳</div><div style="font-size:14px;">Loading patient details...</div></div>';
+
+  // ── Fetch full patient profile ──
+  var pat={};
+  // Your appointment API returns no patient_id — try every possible key
+  var pid = appt.patient_id||appt.user_id||appt.patient_user_id||appt.pid||appt.p_id;
+  // Use appointment's own "id" to fetch patient profile as fallback
+  var apptId = appt.id||appt.appointment_id;
+
+  // Try fetching by patient_id first, then by appointment_id as fallback
+  var fetchUrls = [];
+  if(pid) fetchUrls.push('http://localhost/carevoBackend/api/patient/get-profile.php?user_id='+pid);
+  if(apptId) fetchUrls.push('http://localhost/carevoBackend/api/patient/get-profile.php?appointment_id='+apptId);
+  // Also try fetching by patient name
+  if(appt.patient_name) fetchUrls.push('http://localhost/carevoBackend/api/patient/get-profile.php?name='+encodeURIComponent(appt.patient_name));
+  // Also try a dedicated appointment-based patient lookup endpoint
+  if(apptId) fetchUrls.push('http://localhost/carevoBackend/api/appointments/get-patient.php?appointment_id='+apptId);
+
+  for(var fi=0;fi<fetchUrls.length;fi++){
+    try{
+      var res=await fetch(fetchUrls[fi]);
+      var raw=await res.json();
+      var extracted={};
+      if(raw.status==='success'||raw.success||raw.status===200){
+        extracted = raw.data&&raw.data.patient ? raw.data.patient
+                  : raw.data&&raw.data.profile ? raw.data.profile
+                  : raw.data&&raw.data.user    ? raw.data.user
+                  : raw.data&&typeof raw.data==='object'&&!Array.isArray(raw.data) ? raw.data
+                  : raw.patient||raw.profile||raw.user||raw.result||{};
+      } else {
+        extracted = raw.patient||raw.profile||raw.user||raw.data||{};
+      }
+      if(extracted && Object.keys(extracted).length>1){
+        pat=extracted;
+        break; // got good data, stop trying
+      }
+    }catch(e){}
+  }
+
+  // Merge: appointment data first, then profile data on top (profile wins)
+  var merged = Object.assign({}, appt, pat);
+  if(!merged.name && appt.patient_name) merged.name = appt.patient_name;
+  if(!merged.phone && appt.patient_phone) merged.phone = appt.patient_phone;
+
+  // Past appointments with this patient (match by name since no patient_id)
+  var pastAppts=ALL_APPTS.filter(function(a){
+    if(pid) return String(a.patient_id)===String(pid)||String(a.user_id)===String(pid);
+    return a.patient_name===appt.patient_name;
+  });
+
+  body.innerHTML=buildPatientModalHTML(merged, pat, bg, ini, pastAppts, appt);
+  switchPatTab('tab-profile');
+}
+
+function buildPatientModalHTML(merged, pat, bg, ini, pastAppts, appt){
+  // merged = appt + profile fields merged; pat = raw profile API; appt = original appointment
+  appt = appt || {};
+
+  // Helper: returns first non-empty truthy value from arguments
+  function first(){
+    for(var i=0;i<arguments.length;i++){
+      var v=arguments[i];
+      if(v!==null&&v!==undefined&&String(v).trim()!==''&&String(v).trim()!=='0'&&String(v).trim()!=='—') return v;
+    }
+    return '—';
+  }
+
+  // Helper: parse arrays from JSON string, comma-list, or plain array
+  function parseList(val){
+    if(!val||val==='—'||val==='null'||val==='undefined') return [];
+    if(Array.isArray(val)) return val.filter(Boolean);
+    if(typeof val==='string'){
+      try{var p=JSON.parse(val);if(Array.isArray(p)) return p.filter(Boolean);}catch(e){}
+      return val.trim()?val.split(',').map(function(s){return s.trim();}).filter(Boolean):[];
+    }
+    return [];
+  }
+
+  var pname   = first(pat.name, pat.full_name, pat.patient_name, merged.patient_name, merged.name, appt.patient_name);
+  var age     = first(pat.age, merged.age, appt.age);
+  var gender  = first(pat.gender, merged.gender, appt.gender);
+  var blood   = first(pat.blood_type, pat.blood_group, pat.bloodType, merged.blood_type, merged.blood_group, appt.blood_group, appt.blood_type);
+  var phone   = first(pat.phone, pat.phone_number, pat.mobile, pat.contact, merged.phone, merged.phone_number, appt.phone, appt.patient_phone, merged.patient_phone);
+  var email   = first(pat.email, merged.email, appt.email);
+  var address = first(pat.address, pat.home_address, pat.current_address, merged.address, appt.address);
+  var dob     = first(pat.dob, pat.date_of_birth, pat.birth_date, pat.birthdate, merged.dob, merged.date_of_birth);
+  var medHistory = first(pat.medical_history, pat.medicalHistory, pat.med_history, pat.health_history, pat.past_medical_history, merged.medical_history, appt.medical_history);
+
+  var allergies  = parseList(pat.allergies||merged.allergies||appt.allergies);
+  var conditions = parseList(pat.conditions||pat.chronic_conditions||pat.health_conditions||merged.conditions||merged.chronic_conditions||appt.conditions);
+
+  var meds       = first(pat.medications, pat.current_medications, pat.medicine, merged.medications, appt.medications);
+  var surgeries  = first(pat.past_surgeries, pat.surgeries, merged.past_surgeries, merged.surgeries);
+  var familyHist = first(pat.family_history, pat.family_medical_history, merged.family_history);
+  var lifestyle  = first(pat.lifestyle, pat.lifestyle_notes, pat.habits, merged.lifestyle);
+  var notes      = first(pat.notes, pat.additional_notes, pat.remarks, merged.notes, merged.additional_notes);
+  var emergency  = first(pat.emergency_contact, pat.emergency_contact_name, pat.emergency_name, merged.emergency_contact, appt.emergency_contact);
+  var emergPhone = first(pat.emergency_contact_phone, pat.emergency_phone, pat.emergency_number, merged.emergency_contact_phone, merged.emergency_phone);
+
+  // Vitals
+  var hr_val = first(pat.heart_rate, merged.heart_rate);
+  if(hr_val!=='—') hr_val += ' bpm';
+  var bp     = first(pat.blood_pressure, pat.bp, merged.blood_pressure, merged.bp);
+  var weight = first(pat.weight, merged.weight);
+  if(weight!=='—') weight += ' kg';
+  var height = first(pat.height, merged.height);
+  if(height!=='—') height += ' cm';
+  var bmi    = first(pat.bmi, merged.bmi);
+
+  // Past appointments HTML
+  var pastHTML='';
+  if(pastAppts&&pastAppts.length){
+    pastHTML=pastAppts.map(function(a,i){
+      var st=(a.status||'pending').toLowerCase();
+      var stCol=st==='completed'?'var(--sky)':st==='confirmed'?'var(--mint)':st==='cancelled'?'var(--danger)':'var(--amber)';
+      return '<div class="past-appt-row">'
+        +'<div style="width:34px;height:34px;border-radius:9px;background:'+avaBgs[i%avaBgs.length]+';display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700;flex-shrink:0;">'+(i+1)+'</div>'
+        +'<div style="flex:1;min-width:0;"><strong style="font-size:13.5px;font-weight:600;display:block;">'+(a.reason||'Consultation')+'</strong>'
+        +'<small style="font-size:12px;color:var(--tx3);">'+(a.appt_date||'')+(a.appt_time?' at '+a.appt_time:'')+'</small></div>'
+        +'<span class="past-appt-status" style="background:'+stCol+'1a;color:'+stCol+';">'+st+'</span>'
+        +'</div>';
+    }).join('');
+  } else {
+    pastHTML='<div style="padding:20px;text-align:center;color:var(--tx3);font-size:13px;"><i class="bi bi-calendar-x" style="font-size:22px;display:block;margin-bottom:8px;"></i>No past appointments on record</div>';
+  }
+
+  return ''
+    // ── Header ──
+    +'<div class="pat-profile-top">'
+      +'<div class="pat-prof-ava" style="background:'+bg+';">'+ini+'</div>'
+      +'<div class="pat-prof-info">'
+        +'<h3>'+pname+'</h3>'
+        +'<p>'+(age!=='—'?age+' years':'')+(gender!=='—'?' · '+gender:'')+'</p>'
+        +'<div class="pat-tags">'
+          +(blood!=='—'?'<span class="ptag ptag-r"><i class="bi bi-droplet-half"></i> '+blood+'</span>':'')
+          +(phone!=='—'?'<span class="ptag ptag-b"><i class="bi bi-telephone"></i> '+phone+'</span>':'')
+          +(merged.reason?'<span class="ptag ptag-g"><i class="bi bi-clipboard2-pulse"></i> '+merged.reason+'</span>':'')
+        +'</div>'
+      +'</div>'
+    +'</div>'
+
+    // ── Tabs ──
+    +'<div class="pat-tabs">'
+      +'<button class="pat-tab" id="tab-profile" onclick="switchPatTab(\'tab-profile\')"><i class="bi bi-person-circle"></i> Profile</button>'
+      +'<button class="pat-tab" id="tab-health"  onclick="switchPatTab(\'tab-health\')"><i class="bi bi-heart-pulse"></i> Medical</button>'
+      +'<button class="pat-tab" id="tab-history" onclick="switchPatTab(\'tab-history\')"><i class="bi bi-clock-history"></i> History</button>'
+    +'</div>'
+
+    // ── Profile Tab ──
+    +'<div class="pat-tab-content" id="tc-tab-profile">'
+      +'<div class="p2col">'
+        +pi('Full Name',pname)
+        +pi('Gender',gender)
+        +pi('Date of Birth',dob)
+        +pi('Age',age!=='—'?age+' years':null)
+        +pi('Blood Group / Type',blood)
+        +pi('Phone',phone)
+        +pi('Email',email,'full')
+        +pi('Address',address,'full')
+        +pi('Emergency Contact',emergency)
+        +pi('Emergency Phone',emergPhone)
+      +'</div>'
+      // Medical history shown on Profile tab too since it's what patient fills
+      +(medHistory&&medHistory!=='—'
+        ?'<div style="margin-top:14px;">'
+          +'<div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--tx3);margin-bottom:7px;">Medical History (Patient-Reported)</div>'
+          +'<div class="pinfo full" style="background:#fff8f0;border:1px solid rgba(249,115,22,.18);white-space:pre-wrap;line-height:1.75;font-size:13.5px;">'+medHistory+'</div>'
+        +'</div>'
+        :'')
+      // This appointment info
+      +(merged.appt_date||merged.appt_time
+        ?'<div style="margin-top:14px;padding:12px 14px;background:rgba(8,145,178,.06);border-radius:10px;border:1px solid rgba(8,145,178,.15);font-size:13px;color:var(--tx2);display:flex;align-items:center;gap:8px;"><i class="bi bi-calendar-event" style="color:var(--brand);font-size:15px;"></i><strong>This appointment:</strong>&nbsp;'+(merged.appt_date||'')+(merged.appt_time?' at '+merged.appt_time:'')+' — '+(merged.reason||'Consultation')+'</div>'
+        :'')
+    +'</div>'
+
+    // ── Medical Tab ──
+    +'<div class="pat-tab-content" id="tc-tab-health">'
+      // Medical history at top of medical tab
+      +'<div style="margin-bottom:16px;">'
+        +'<div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--tx3);margin-bottom:7px;">Medical History (Patient-Reported)</div>'
+        +'<div class="pinfo" style="background:#fff8f0;border:1px solid rgba(249,115,22,.18);white-space:pre-wrap;line-height:1.75;font-size:13.5px;">'+(medHistory!=='—'?medHistory:'None recorded')+'</div>'
+      +'</div>'
+      +'<div class="vital-row-m">'
+        +'<div class="vital-box-m"><i class="bi bi-heart" style="color:var(--danger);"></i><h4>'+hr_val+'</h4><span>Heart Rate</span></div>'
+        +'<div class="vital-box-m"><i class="bi bi-activity" style="color:var(--brand);"></i><h4>'+bp+'</h4><span>Blood Pressure</span></div>'
+        +'<div class="vital-box-m"><i class="bi bi-speedometer2" style="color:var(--violet);"></i><h4>'+bmi+'</h4><span>BMI</span></div>'
+      +'</div>'
+      +'<div class="p2col" style="margin-bottom:14px;">'
+        +pi('Weight',weight)+pi('Height',height)
+      +'</div>'
+      +'<div style="margin-bottom:13px;">'
+        +'<div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--tx3);margin-bottom:7px;">Allergies</div>'
+        +(allergies.length?allergies.map(function(a){return '<span class="htag ht-r">'+a+'</span>';}).join(''):'<span class="htag ht-x">None recorded</span>')
+      +'</div>'
+      +'<div style="margin-bottom:13px;">'
+        +'<div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--tx3);margin-bottom:7px;">Health Conditions</div>'
+        +(conditions.length?conditions.map(function(c){return '<span class="htag ht-a">'+c+'</span>';}).join(''):'<span class="htag ht-x">None recorded</span>')
+      +'</div>'
+      +'<div class="p2col">'
+        +pi('Medications',meds)
+        +pi('Past Surgeries',surgeries)
+        +pi('Family History',familyHist)
+        +pi('Lifestyle',lifestyle)
+        +pi('Notes / Remarks',notes,'full')
+      +'</div>'
+    +'</div>'
+
+    // ── History Tab ──
+    +'<div class="pat-tab-content" id="tc-tab-history">'
+      +'<div style="font-size:12px;color:var(--tx3);margin-bottom:12px;font-weight:500;">Appointment history with you:</div>'
+      +pastHTML
+    +'</div>';
+}
+
+function switchPatTab(tabId){
+  document.querySelectorAll('.pat-tab').forEach(function(t){t.classList.remove('active');});
+  document.querySelectorAll('.pat-tab-content').forEach(function(c){c.classList.remove('active');});
+  var tab=document.getElementById(tabId);if(tab) tab.classList.add('active');
+  var content=document.getElementById('tc-'+tabId);if(content) content.classList.add('active');
+}
+
+function closePatModal(){document.getElementById('patModal').classList.remove('show');}
+document.getElementById('patModal').addEventListener('click',function(e){if(e.target===this) closePatModal();});
+
+// ══════════ REPORTS ══════════
+var REP_ALL_ROWS=[];
+
+function buildReport(){
+  var period=parseInt(document.getElementById('repPeriod').value||30);
+  var fromEl=document.getElementById('repFrom');
+  var toEl=document.getElementById('repTo');
+  var now=new Date();
+  var toDate=toEl&&toEl.value?new Date(toEl.value):now;
+  var fromDate=fromEl&&fromEl.value?new Date(fromEl.value):new Date(now.getTime()-period*24*60*60*1000);
+
+  var filtered=ALL_APPTS.filter(function(a){
+    if(!a.appt_date) return true;
+    var d=new Date(a.appt_date);
+    return d>=fromDate&&d<=toDate;
+  });
+
+  // Stats
+  var total=filtered.length;
+  var completed=filtered.filter(function(a){return a.status==='completed';}).length;
+  var pct=total?Math.round(completed/total*100):0;
+  var uniquePatients=[...new Set(filtered.map(function(a){return a.patient_name||a.patient_id;}))].filter(Boolean).length;
+  var feeRaw=CURRENT_DOC.consultation_fee||CURRENT_DOC.fee||0;
+  var feeNum=parseFloat(String(feeRaw).replace(/[^0-9.]/g,''))||0;
+  var revenue=completed*feeNum;
+
+  set('rTotalAppts',total);
+  set('rCompleted',completed);
+  set('rCompletedPct',pct+'% completion rate');
+  set('rUniquePatients',uniquePatients);
+  set('rRevenue','Rs. '+revenue.toLocaleString());
+
+  
+  buildBarChart(filtered,fromDate,toDate);
+
+  
+  var statMap={confirmed:0,completed:0,pending:0,cancelled:0};
+  filtered.forEach(function(a){var s=(a.status||'pending').toLowerCase();if(statMap[s]!==undefined) statMap[s]++;});
+  buildDonut(statMap,total);
+
+  REP_ALL_ROWS=filtered;
+  renderRepTable(filtered);
+
+  
+  var pm=document.getElementById('printMeta');
+  if(pm) pm.textContent='Generated by '+(CURRENT_DOC.name||'Doctor')+' | Printed on '+new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+
+function buildBarChart(appts,fromDate,toDate){
+  var chart=document.getElementById('repBarChart');if(!chart) return;
+  var diffDays=Math.max(1,Math.round((toDate-fromDate)/(1000*60*60*24)));
+  var buckets={};
+  var labels=[];
+  var keys=[];
+
+  if(diffDays<=14){
+  
+    for(var i=0;i<Math.min(diffDays,14);i++){
+      var d=new Date(fromDate.getTime()+i*86400000);
+      var k=d.toISOString().split('T')[0];
+      var lbl=['Su','Mo','Tu','We','Th','Fr','Sa'][d.getDay()]+' '+d.getDate();
+      buckets[k]=0;labels.push(lbl);keys.push(k);
+    }
+    appts.forEach(function(a){if(a.appt_date&&buckets[a.appt_date]!==undefined) buckets[a.appt_date]++;});
+  } else {
+    
+    var numWeeks=Math.min(Math.ceil(diffDays/7),12);
+    for(var w=0;w<numWeeks;w++){
+      var wStart=new Date(fromDate.getTime()+w*7*86400000);
+      var k='W'+(w+1);
+      var mn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      var lbl=mn[wStart.getMonth()]+' '+wStart.getDate();
+      buckets[k]=0;labels.push(lbl);keys.push(k);
+    }
+    appts.forEach(function(a){
+      if(!a.appt_date) return;
+      var d=new Date(a.appt_date);
+      var weekIdx=Math.floor((d-fromDate)/86400000/7);
+      var k='W'+(weekIdx+1);
+      if(buckets[k]!==undefined) buckets[k]++;
+    });
+  }
+
+  var vals=keys.map(function(k){return buckets[k]||0;});
+  var maxVal=Math.max(1,...vals);
+  var colors=['#0891B2','#059669','#7C3AED','#F97316','#0EA5E9','#DC2626','#10B981'];
+
+  chart.innerHTML=vals.map(function(v,i){
+    var pct=Math.round((v/maxVal)*100);
+    var col=colors[i%colors.length];
+    return '<div class="bar-wrap">'
+      +'<div class="bar-col" style="height:'+pct+'%;background:'+col+';margin-top:auto;">'
+        +'<div class="bar-tip">'+v+' appt'+(v!==1?'s':'')+'</div>'
+      +'</div>'
+      +'<div class="bar-label">'+labels[i]+'</div>'
+    +'</div>';
+  }).join('');
+}
+
+function buildDonut(statMap,total){
+  var svg=document.getElementById('donutSvg');var legend=document.getElementById('donutLegend');
+  if(!svg||!legend) return;
+  var entries=[
+    {label:'Completed',val:statMap.completed,color:'#0891B2'},
+    {label:'Confirmed',val:statMap.confirmed,color:'#10B981'},
+    {label:'Pending',val:statMap.pending,color:'#F97316'},
+    {label:'Cancelled',val:statMap.cancelled,color:'#DC2626'}
+  ].filter(function(e){return e.val>0;});
+
+  if(!entries.length||!total){svg.innerHTML='<circle cx="65" cy="65" r="50" fill="none" stroke="#E8EEF4" stroke-width="18"/>';legend.innerHTML='<div style="text-align:center;font-size:12px;color:var(--tx3);">No data</div>';return;}
+
+  var cx=65,cy=65,r=50,stroke=18;
+  var circ=2*Math.PI*r;
+  var start=0;
+  var paths='';
+  entries.forEach(function(e){
+    var frac=e.val/total;
+    var dash=frac*circ;
+    var gap=circ-dash;
+    var rotate=-90+start*360;
+    paths+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="'+e.color+'" stroke-width="'+stroke+'" stroke-dasharray="'+dash+' '+gap+'" stroke-dashoffset="0" transform="rotate('+rotate+' '+cx+' '+cy+')" style="transition:stroke-dasharray .6s ease;"/>';
+    start+=frac;
+  });
+  paths+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(r-stroke/2-2)+'" fill="white"/>';
+  paths+='<text x="'+cx+'" y="'+(cy-4)+'" text-anchor="middle" font-size="18" font-weight="800" fill="#0F172A">'+total+'</text>';
+  paths+='<text x="'+cx+'" y="'+(cy+12)+'" text-anchor="middle" font-size="9" fill="#94A3B8" font-weight="600">TOTAL</text>';
+  svg.innerHTML=paths;
+
+  legend.innerHTML=entries.map(function(e){
+    return '<div class="legend-item"><div class="legend-dot" style="background:'+e.color+';"></div><span class="legend-lbl">'+e.label+'</span><span class="legend-val">'+e.val+'</span></div>';
+  }).join('');
+}
+
+function renderRepTable(rows){
+  var tbody=document.getElementById('repTableBody');if(!tbody) return;
+  if(!rows.length){tbody.innerHTML='<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--tx3);">No appointments in this period</td></tr>';return;}
+  tbody.innerHTML=rows.map(function(a,i){
+    var st=(a.status||'pending').toLowerCase();
+    var stCol=st==='completed'?'var(--sky)':st==='confirmed'?'var(--mint)':st==='cancelled'?'var(--danger)':'var(--amber)';
+    return '<tr>'
+      +'<td style="color:var(--tx3);font-weight:600;">'+(i+1)+'</td>'
+      +'<td><div style="display:flex;align-items:center;gap:8px;"><div style="width:30px;height:30px;border-radius:8px;background:'+avaBgs[i%avaBgs.length]+';display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;flex-shrink:0;">'+(a.patient_name||'?').charAt(0)+'</div><strong>'+(a.patient_name||'—')+'</strong></div></td>'
+      +'<td>'+(a.appt_date||'—')+'</td>'
+      +'<td>'+(a.appt_time||'—')+'</td>'
+      +'<td style="color:var(--tx2);">'+(a.reason||'—')+'</td>'
+      +'<td><span style="padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;background:'+stCol+'1a;color:'+stCol+';">'+st+'</span></td>'
+      +'<td class="no-print"><button class="view-pat-btn" onclick="openPatientModal('+JSON.stringify(a).replace(/"/g,'&quot;')+')" ><i class="bi bi-eye"></i> View</button></td>'
+      +'</tr>';
+  }).join('');
+}
+
+function filterRepTable(q){
+  var filtered=REP_ALL_ROWS.filter(function(a){return !q||(a.patient_name||'').toLowerCase().includes(q.toLowerCase());});
+  renderRepTable(filtered);
+}
+
+function exportCSV(){
+  if(!REP_ALL_ROWS.length){showToast('No data to export','warn');return;}
+  var header=['#','Patient','Date','Time','Reason','Status'];
+  var rows=REP_ALL_ROWS.map(function(a,i){return [i+1,a.patient_name||'—',a.appt_date||'—',a.appt_time||'—',a.reason||'—',a.status||'—'];});
+  var csv=[header,...rows].map(function(r){return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
+  var blob=new Blob([csv],{type:'text/csv'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');a.href=url;a.download='carevo-report-'+new Date().toISOString().split('T')[0]+'.csv';a.click();URL.revokeObjectURL(url);
+  showToast('Report exported as CSV');
+}
+
+function printReport(){
+  buildReport();
+  setTimeout(function(){window.print();},200);
+}
+
+var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var calYear=new Date().getFullYear(),calMonth=new Date().getMonth(),todayFull=new Date();
+function renderCalendar(){
+  var c=document.getElementById('calDays'),title=document.getElementById('calTitle');if(!c||!title) return;
+  title.textContent=MONTHS[calMonth]+' '+calYear;c.innerHTML='';
+  var firstDay=new Date(calYear,calMonth,1).getDay(),daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+  var isCur=todayFull.getFullYear()===calYear&&todayFull.getMonth()===calMonth;
+  for(var i=0;i<firstDay;i++){var d=document.createElement('div');d.className='cal-day empty';d.textContent='·';c.appendChild(d);}
+  for(var n=1;n<=daysInMonth;n++){var d=document.createElement('div');d.className='cal-day';d.textContent=n;if(isCur&&n===todayFull.getDate()) d.classList.add('today');d.addEventListener('click',function(){document.querySelectorAll('.cal-day').forEach(function(x){x.classList.remove('sel');});this.classList.add('sel');});c.appendChild(d);}
+}
+function changeMonth(dir){calMonth+=dir;if(calMonth>11){calMonth=0;calYear++;}if(calMonth<0){calMonth=11;calYear--;}renderCalendar();}
+renderCalendar();
+
+
+function toggleSet(id){var card=document.getElementById(id);document.querySelectorAll('.set-card').forEach(function(c){if(c.id!==id) c.classList.remove('open');});card.classList.toggle('open');}
+
+function savePwd(){var a=document.getElementById('curPwd').value;var b=document.getElementById('newPwd').value;var c=document.getElementById('conPwd').value;if(!a||!b||!c){showToast('Please fill all password fields','err');return;}if(b!==c){showToast('Passwords do not match','err');return;}if(b.length<8){showToast('Min 8 characters required','err');return;}showToast('Password updated successfully');['curPwd','newPwd','conPwd'].forEach(function(id){document.getElementById(id).value='';});}
+
+async function saveAll(){
+  var user=JSON.parse(sessionStorage.getItem('carevoUser')||'{}');
+  var feeInput=document.getElementById('setFee').value.trim();
+  var payload={user_id:user.user_id,name:document.getElementById('setName').value.trim(),email:document.getElementById('setEmail').value.trim(),phone:document.getElementById('setPhone').value.trim(),license_number:document.getElementById('setLicense').value.trim(),consultation_fee:feeInput,languages:document.getElementById('setLangs').value.trim(),hospital:document.getElementById('setHosp').value.trim(),hospLoc:document.getElementById('setHospLoc').value.trim(),clinic:document.getElementById('setClinic').value.trim(),clinicLoc:document.getElementById('setClinicLoc').value.trim()};
+  if(!payload.name){showToast('Name cannot be empty','err');return;}
+  try{var res=await fetch('http://localhost/carevoBackend/api/doctor/update-profile.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});var data=await res.json();if(data.status==='success'){showToast('Settings saved successfully');}else{showToast(data.message||'Save failed — updating locally','warn');}}catch(e){showToast('Saved locally (no update endpoint yet)','warn');}
+  var updated=Object.assign({},CURRENT_DOC,payload);populate(updated);sessionStorage.setItem('carevoDoctor',JSON.stringify(updated));
+}
+
+async function saveSlotLimits(){
+  var maxDay=document.getElementById('setMaxDay').value;var maxHour=document.getElementById('setMaxHour').value;
+  if(!maxDay||!maxHour){showToast('Please fill both fields','err');return;}
+  var user=JSON.parse(sessionStorage.getItem('carevoUser')||'{}');
+  try{var res=await fetch('http://localhost/carevoBackend/api/slots/save.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({doctor_id:user.user_id,max_per_day:parseInt(maxDay),max_per_hour:parseInt(maxHour)})});var data=await res.json();if(data.status==='success'){showToast('Slot settings saved');loadSlotStatus(user.user_id);}else showToast(data.message||'Save failed','err');}catch(e){showToast('Network error','err');}
+}
+
+async function loadSlotStatus(doctorId){
+  try{var today=new Date().toISOString().split('T')[0];var res=await fetch('http://localhost/carevoBackend/api/slots/check.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({doctor_id:doctorId,date:today,hour:new Date().getHours()})});var data=await res.json();if(data.status==='success'){var remaining=data.daily_max-data.daily_used;document.getElementById('totalAppts').textContent=data.daily_used+'/'+data.daily_max;var md=document.getElementById('setMaxDay');var mh=document.getElementById('setMaxHour');if(md&&!md.value) md.value=data.daily_max;if(mh&&!mh.value) mh.value=data.hourly_max;if(remaining<=3) showToast('Only '+remaining+' slots left today!','warn');}}catch(e){console.error('Slot status error:',e);}
+}
+
+function showToast(msg,type){var el=document.createElement('div');el.className='toast'+(type?' '+type:'');var icon=type==='err'?'x-circle':type==='warn'?'exclamation-triangle':'check-circle';el.innerHTML='<i class="bi bi-'+icon+'"></i><span>'+msg+'</span>';document.body.appendChild(el);setTimeout(function(){el.remove();},3000);}
+
+function doLogout(){if(confirm('Log out of CAREVO?')){sessionStorage.removeItem('carevoDoctor');sessionStorage.removeItem('carevoUser');window.location.href='login.html';}}
+
+async function init(){
+  var user={};try{user=JSON.parse(sessionStorage.getItem('carevoUser')||'{}');}catch(e){}
+  if(!user.user_id){window.location.href='login.html';return;}
+  var cached={};try{cached=JSON.parse(sessionStorage.getItem('carevoDoctor')||'{}');}catch(e){}
+  if(cached.name||cached.spec) populate(Object.assign({email:user.email,name:user.name},cached));
+  try{var res=await carevoGetDoctorProfile(user.user_id);if(res.status==='success'&&res.data.doctor){var doc=res.data.doctor;populate(Object.assign({},cached,doc,{name:doc.name||cached.name}));}}catch(e){console.error('Profile load error:',e);}
+  try{await loadAppointments(user.user_id);}catch(e){console.error('Appointments load error:',e);renderAppointments([]);}
+  try{await loadSlotStatus(user.user_id);}catch(e){console.error('Slot status error:',e);}
+}
+init();
+</script>
+</body>
+</html>

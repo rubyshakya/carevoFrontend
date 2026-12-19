@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register - CAREVO</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="js/carevo-api.js"></script>
+<style>
+:root {
+    --primary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    --accent-color: #db2777;
+    --accent-dark: #be185d;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+    background: var(--primary-gradient);
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* ── CAREVO TOPNAV ── */
+#topnav {
+    width: 1390px;
+    height: 90px;
+    background: aliceblue;
+    border-radius: 12px;
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 36px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+
+.logo { font-size: 28px; font-weight: 700; margin: 0; }
+.logo span { color: #3a2a99; }
+
+.navlinks { list-style: none; display: flex; gap: 36px; margin: 0; padding: 0; }
+.navlinks li { position: relative; cursor: pointer; }
+.navlinks li a { font-size: 16px; color: #222; text-decoration: none; transition: color 0.3s; }
+.navlinks li::after { content: ''; position: absolute; left: 0; bottom: -4px; width: 0; height: 3px; background: #6ac3ff; transition: width 0.3s; }
+.navlinks li:hover::after { width: 100%; }
+.navlinks li:hover a { color: #3a2a99; }
+
+.navbtns { display: flex; gap: 12px; align-items: center; }
+
+.btn-signin {
+    padding: 11px 28px;
+    border-radius: 50px;
+    border: 2px solid #2a2a7e;
+    color: #2a2a7e;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.3s;
+}
+.btn-signin:hover { background: #2a2a7e; color: #fff; transform: translateY(-2px); }
+
+.btn-register {
+    padding: 11px 28px;
+    border-radius: 50px;
+    background: #234257;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s;
+}
+.btn-register:hover { background: #2a2a7e; transform: translateY(-2px); }
+
+.hamburger { display: none; flex-direction: column; gap: 5px; background: none; border: none; cursor: pointer; padding: 4px; }
+.hamburger span { display: block; width: 26px; height: 3px; background: #222; border-radius: 3px; transition: all 0.3s; }
+.hamburger.open span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity: 0; }
+.hamburger.open span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+/* ── BACKGROUND ── */
+.world-map-bg {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 0; opacity: 0.1;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1400 700'%3E%3Cpath d='M200,150 L250,140 L280,160 L300,155 L320,170 L340,165 L360,180 L340,200 L320,210 L300,205 L280,220 L260,215 L240,230 L220,220 L200,210 Z' fill='white' opacity='0.3'/%3E%3Cpath d='M450,200 L500,190 L530,210 L550,200 L580,220 L600,210 L620,230 L600,250 L580,260 L550,255 L530,270 L510,265 L490,280 L470,270 L450,260 Z' fill='white' opacity='0.3'/%3E%3Cpath d='M700,250 L750,240 L780,260 L800,255 L830,275 L810,290 L790,300 L770,295 L750,310 L730,305 L710,320 L690,310 L680,295 Z' fill='white' opacity='0.3'/%3E%3Cpath d='M200,350 L250,340 L280,360 L300,350 L320,370 L340,360 L360,380 L340,400 L320,410 L300,405 L280,420 L260,415 L240,430 L220,420 L200,410 Z' fill='white' opacity='0.3'/%3E%3Cpath d='M900,200 L950,190 L980,210 L1000,200 L1020,220 L1000,240 L980,250 L960,245 L940,260 L920,255 L900,270 L880,260 Z' fill='white' opacity='0.3'/%3E%3Cpath d='M950,280 L965,275 L975,282 L982,278 L988,285 L985,292 L978,297 L970,295 L962,300 L955,295 L952,288 Z' fill='%23f5576c' opacity='0.6' stroke='%23f5576c' stroke-width='1.5'/%3E%3Ccircle cx='970' cy='288' r='2.5' fill='%23f5576c' opacity='0.8'/%3E%3C/svg%3E");
+    background-size: cover; background-position: center; background-repeat: no-repeat;
+}
+
+.background-animation { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; overflow: hidden; }
+
+.bubble {
+    position: absolute; bottom: -100px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%; opacity: 0.6;
+    animation: rise 15s infinite ease-in;
+}
+.bubble:nth-child(1) { width:80px; height:80px; left:10%; animation-duration:12s; animation-delay:0s; }
+.bubble:nth-child(2) { width:60px; height:60px; left:20%; animation-duration:10s; animation-delay:2s; }
+.bubble:nth-child(3) { width:100px; height:100px; left:35%; animation-duration:14s; animation-delay:4s; }
+.bubble:nth-child(4) { width:70px; height:70px; left:50%; animation-duration:11s; animation-delay:0s; }
+.bubble:nth-child(5) { width:90px; height:90px; left:65%; animation-duration:13s; animation-delay:3s; }
+.bubble:nth-child(6) { width:75px; height:75px; left:80%; animation-duration:12s; animation-delay:5s; }
+.bubble:nth-child(7) { width:85px; height:85px; left:90%; animation-duration:10s; animation-delay:1s; }
+
+@keyframes rise {
+    0%   { bottom:-100px; transform:translateX(0); }
+    50%  { transform:translateX(100px); }
+    100% { bottom:110vh; transform:translateX(-100px); }
+}
+
+.gradient-orb { position:absolute; border-radius:50%; filter:blur(100px); opacity:0.2; animation:float 25s infinite ease-in-out; }
+.orb-1 { width:500px; height:500px; background:radial-gradient(circle,rgba(240,147,251,0.4) 0%,transparent 70%); top:-10%; left:-10%; animation-delay:0s; }
+.orb-2 { width:400px; height:400px; background:radial-gradient(circle,rgba(245,87,108,0.4) 0%,transparent 70%); top:50%; right:-10%; animation-delay:8s; }
+.orb-3 { width:450px; height:450px; background:radial-gradient(circle,rgba(250,112,154,0.3) 0%,transparent 70%); bottom:-15%; left:40%; animation-delay:15s; }
+
+@keyframes float {
+    0%,100% { transform:translate(0,0) scale(1); }
+    33%      { transform:translate(30px,-30px) scale(1.05); }
+    66%      { transform:translate(-30px,30px) scale(0.95); }
+}
+
+/* ── REGISTER BOX ── */
+.register-wrapper {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 140px 20px 40px;
+    position: relative; z-index: 1;
+}
+
+#registerBox {
+    width: 950px; max-width: 100%;
+    display: flex; border-radius: 25px;
+    overflow: hidden;
+    box-shadow: 0 25px 70px rgba(0,0,0,0.3);
+    background: white;
+    animation: fadeInUp 0.6s ease;
+}
+
+@keyframes fadeInUp {
+    from { opacity:0; transform:translateY(30px); }
+    to   { opacity:1; transform:translateY(0); }
+}
+
+.image-section {
+    position: relative; width: 420px;
+    background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-dark) 100%);
+    display: flex; align-items: center; justify-content: center;
+    padding: 60px 40px; overflow: hidden;
+}
+.image-section::before { content:''; position:absolute; width:300px; height:300px; background:rgba(255,255,255,0.1); border-radius:50%; top:-100px; right:-100px; }
+.image-section::after  { content:''; position:absolute; width:200px; height:200px; background:rgba(255,255,255,0.1); border-radius:50%; bottom:-50px; left:-50px; }
+
+.image-content { position:relative; z-index:2; text-align:center; color:white; }
+.image-content img { width:280px; height:280px; object-fit:cover; border-radius:20px; margin-bottom:30px; box-shadow:0 15px 40px rgba(0,0,0,0.2); }
+.image-content h2 { font-size:28px; margin-bottom:15px; font-weight:700; }
+.image-content p  { font-size:15px; opacity:0.9; line-height:1.6; margin-bottom:25px; }
+
+.switch-link {
+    display:inline-block; padding:12px 30px;
+    background:rgba(255,255,255,0.2); backdrop-filter:blur(10px);
+    border-radius:25px; color:white; text-decoration:none;
+    font-weight:600; transition:all 0.3s;
+    border:2px solid rgba(255,255,255,0.3);
+}
+.switch-link:hover { background:white; color:var(--accent-dark); transform:translateY(-3px); box-shadow:0 10px 25px rgba(0,0,0,0.2); }
+
+.form-section { flex:1; position:relative; background:white; overflow:hidden; }
+
+.form-container {
+    position:absolute; top:0; left:0; width:100%; height:100%;
+    padding:50px 45px; overflow-y:auto; transition:all 0.4s ease;
+}
+.form-container::-webkit-scrollbar { width:6px; }
+.form-container::-webkit-scrollbar-thumb { background:#e2e8f0; border-radius:3px; }
+
+#patientForm { opacity:1; visibility:visible; transform:translateX(0); }
+#patientForm.hide { opacity:0; visibility:hidden; transform:translateX(-30px); pointer-events:none; }
+#doctorForm  { opacity:0; visibility:hidden; transform:translateX(30px); pointer-events:none; }
+#doctorForm.show  { opacity:1; visibility:visible; transform:translateX(0); pointer-events:all; }
+
+.form-header { margin-bottom:30px; }
+.form-header-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.form-header h1 { font-size:28px; color:#1e293b; font-weight:700; margin:0; }
+.form-switch { color:var(--accent-color); font-size:14px; cursor:pointer; font-weight:600; transition:color 0.3s; }
+.form-switch:hover { color:var(--accent-dark); }
+.form-header p { color:#64748b; font-size:14px; margin:5px 0 0; }
+
+.form-divider { height:1px; background:#e2e8f0; margin:20px 0; }
+
+.form-group { margin-bottom:20px; }
+.form-group label { display:flex; align-items:center; gap:8px; margin-bottom:8px; font-weight:600; color:#334155; font-size:13px; }
+.form-group label i { color:var(--accent-color); font-size:15px; }
+
+.input-wrapper { position:relative; }
+
+.form-input {
+    width:100%; height:50px; padding:0 20px 0 48px;
+    border:2px solid #e2e8f0; border-radius:12px;
+    font-size:14px; font-family:'Poppins',sans-serif;
+    background:#f8fafc; transition:all 0.3s ease;
+}
+.form-input:focus { outline:none; border-color:var(--accent-color); background:white; box-shadow:0 0 0 4px rgba(219,39,119,0.1); }
+.form-input.error { border-color:#ef4444; background:#fef2f2; animation:shake 0.5s; }
+
+@keyframes shake {
+    0%,100% { transform:translateX(0); }
+    25%      { transform:translateX(-10px); }
+    75%      { transform:translateX(10px); }
+}
+
+.input-icon { position:absolute; left:18px; top:50%; transform:translateY(-50%); color:#94a3b8; font-size:17px; }
+.password-toggle { position:absolute; right:18px; top:50%; transform:translateY(-50%); color:#94a3b8; font-size:17px; cursor:pointer; transition:color 0.3s; }
+.password-toggle:hover { color:var(--accent-color); }
+
+.error-message { color:#ef4444; font-size:12px; margin-top:5px; display:none; font-weight:500; }
+.error-message.show { display:block; }
+
+.checkbox-group { display:flex; align-items:flex-start; gap:10px; margin:18px 0; }
+.checkbox-group input[type="checkbox"] { width:18px; height:18px; cursor:pointer; accent-color:var(--accent-color); margin-top:2px; flex-shrink:0; }
+.checkbox-group label { color:#64748b; font-size:13px; line-height:1.4; margin:0; cursor:pointer; font-weight:400; }
+
+.register-btn {
+    width:100%; height:50px;
+    background:linear-gradient(135deg, var(--accent-color) 0%, var(--accent-dark) 100%);
+    color:white; border:none; border-radius:12px;
+    font-size:15px; font-weight:600; cursor:pointer;
+    transition:all 0.3s ease;
+    box-shadow:0 10px 30px rgba(219,39,119,0.3);
+    font-family:'Poppins',sans-serif; margin-top:10px;
+}
+.register-btn:hover { transform:translateY(-2px); box-shadow:0 15px 40px rgba(219,39,119,0.4); }
+.register-btn:active { transform:translateY(0); }
+.register-btn:disabled { opacity:0.6; cursor:not-allowed; }
+
+.loading { display:inline-block; width:20px; height:20px; border:3px solid rgba(255,255,255,0.3); border-top-color:white; border-radius:50%; animation:spin 0.8s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+
+.status-message { text-align:center; margin-top:15px; min-height:20px; font-size:13px; font-weight:500; }
+.status-message.error   { color:#ef4444; }
+.status-message.success { color:#10b981; }
+
+/* ── RESPONSIVE NAV ── */
+@media (max-width: 1440px) { #topnav { width: 95%; } }
+
+@media (max-width: 992px) {
+    .hamburger { display: flex; }
+    #topnav { width:95%; height:auto; padding:16px 20px; top:6px; flex-wrap:wrap; }
+    .navlinks { display:none; flex-direction:column; width:100%; order:3; padding:12px 0 4px; gap:6px; }
+    .navlinks.open { display:flex; }
+    .navbtns { display:none; flex-direction:row; width:100%; order:4; padding-bottom:8px; }
+    .navbtns.open { display:flex; }
+}
+
+@media (max-width: 768px) {
+    .logo { font-size:22px; }
+    .register-wrapper { padding:120px 20px 40px; }
+    #registerBox { flex-direction:column; }
+    .image-section { width:100%; padding:40px 30px; }
+    .image-content img { width:200px; height:200px; }
+    .form-container { position:relative; padding:40px 30px; }
+}
+</style>
+</head>
+<body>
+
+<div class="world-map-bg"></div>
+<div class="background-animation">
+    <div class="gradient-orb orb-1"></div>
+    <div class="gradient-orb orb-2"></div>
+    <div class="gradient-orb orb-3"></div>
+    <div class="bubble"></div><div class="bubble"></div><div class="bubble"></div>
+    <div class="bubble"></div><div class="bubble"></div><div class="bubble"></div>
+    <div class="bubble"></div>
+</div>
+
+<!-- CAREVO TOPNAV -->
+<div id="topnav">
+    <h1 class="logo">CARE<span>VO</span></h1>
+    <ul class="navlinks">
+        <li><a href="carevo.html#topSection">About Us</a></li>
+        <li><a href="carevo.html#connectSection">Individuals</a></li>
+        <li><a href="carevo.html#doctorsSection">Clinicians</a></li>
+        <li><a href="carevo.html#contactsection">Contact Us</a></li>
+    </ul>
+    <div class="navbtns">
+        <a href="carevo.html" class="btn-signin"><i class="bi bi-arrow-left"></i> Back to Home</a>
+    </div>
+</div>
+
+<!-- Register Container -->
+<div class="register-wrapper">
+    <div id="registerBox">
+
+        <!-- Left Image Section -->
+        <div class="image-section">
+            <div class="image-content">
+                <img src="https://plus.unsplash.com/premium_photo-1661456347952-f2bb5a1826ba?q=80&w=400&auto=format&fit=crop" alt="Doctor">
+                <h2>Join CAREVO</h2>
+                <p>Start your healthcare journey today. Register as a patient or join our network as a doctor.</p>
+                <a href="login.html" class="switch-link">Already a member? Log In →</a>
+            </div>
+        </div>
+
+        <!-- Right Form Section -->
+        <div class="form-section">
+
+            <!-- Patient Form -->
+            <form id="patientForm" class="form-container">
+                <div class="form-header">
+                    <div class="form-header-top">
+                        <h1>Create Account</h1>
+                        <span class="form-switch" id="switchToDoctor">I'm a Doctor</span>
+                    </div>
+                    <p>Join thousands of patients using CAREVO</p>
+                </div>
+                <div class="form-divider"></div>
+
+                <div class="form-group">
+                    <label><i class="bi bi-person"></i> Full Name</label>
+                    <div class="input-wrapper">
+                        <i class="bi bi-person-fill input-icon"></i>
+                        <input type="text" id="patientName" class="form-input" placeholder="Enter your full name">
+                    </div>
+                    <span class="error-message" id="patientNameError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="bi bi-telephone"></i> Mobile Number</label>
+                    <div class="input-wrapper">
+                        <i class="bi bi-telephone-fill input-icon"></i>
+                        <input type="text" id="patientPhone" class="form-input" placeholder="10-digit mobile number" maxlength="10">
+                    </div>
+                    <span class="error-message" id="patientPhoneError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="bi bi-envelope"></i> Email Address</label>
+                    <div class="input-wrapper">
+                        <i class="bi bi-envelope-fill input-icon"></i>
+                        <input type="email" id="patientEmail" class="form-input" placeholder="Enter your email">
+                    </div>
+                    <span class="error-message" id="patientEmailError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="bi bi-lock"></i> Create Password</label>
+                    <div class="input-wrapper">
+                        <i class="bi bi-lock-fill input-icon"></i>
+                        <input type="password" id="patientPassword" class="form-input" placeholder="Minimum 8 characters">
+                        <i class="bi bi-eye-fill password-toggle" id="togglePatientPassword"></i>
+                    </div>
+                    <span class="error-message" id="patientPasswordError"></span>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="patientTerms">
+                    <label for="patientTerms">I agree to receive promotional communications from CAREVO</label>
+                </div>
+
+                <button type="submit" class="register-btn" id="patientSubmitBtn">Create Account</button>
+                <div class="status-message" id="patientStatus"></div>
+            </form>
+
+            <!-- Doctor Form -->
+            <form id="doctorForm" class="form-container">
+                <div class="form-header">
+                    <div class="form-header-top">
+                        <h1>Join as Doctor</h1>
+                        <span class="form-switch" id="switchToPatient">I'm a Patient</span>
+                    </div>
+                    <p>Join 20+ medical professionals in our network</p>
+                </div>
+                <div class="form-divider"></div>
+
+                <div class="form-group">
+                    <label><i class="bi bi-person"></i> Full Name</label>
+                    <div class="input-wrapper">
+                        <i class="bi bi-person-fill input-icon"></i>
+                        <input type="text" id="doctorName" class="form-input" placeholder="Dr. Your Name">
+                    </div>
+                    <span class="error-message" id="doctorNameError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="bi bi-telephone"></i> Mobile Number</label>
+                    <div class="input-wrapper">
+                        <i class="bi bi-telephone-fill input-icon"></i>
+                        <input type="text" id="doctorPhone" class="form-input" placeholder="10-digit mobile number" maxlength="10">
+                    </div>
+                    <span class="error-message" id="doctorPhoneError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="bi bi-envelope"></i> Email Address</label>
+                    <div class="input-wrapper">
+                        <i class="bi bi-envelope-fill input-icon"></i>
+                        <input type="email" id="doctorEmail" class="form-input" placeholder="Enter your email">
+                    </div>
+                    <span class="error-message" id="doctorEmailError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="bi bi-lock"></i> Create Password</label>
+                    <div class="input-wrapper">
+                        <i class="bi bi-lock-fill input-icon"></i>
+                        <input type="password" id="doctorPassword" class="form-input" placeholder="Minimum 8 characters">
+                        <i class="bi bi-eye-fill password-toggle" id="toggleDoctorPassword"></i>
+                    </div>
+                    <span class="error-message" id="doctorPasswordError"></span>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="doctorTerms">
+                    <label for="doctorTerms">I agree to receive promotional communications from CAREVO</label>
+                </div>
+
+                <button type="submit" class="register-btn" id="doctorSubmitBtn">Join Network</button>
+                <div class="status-message" id="doctorStatus"></div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<script>
+// Form switch
+document.getElementById('switchToDoctor').addEventListener('click', function() {
+    document.getElementById('patientForm').classList.add('hide');
+    document.getElementById('doctorForm').classList.add('show');
+});
+document.getElementById('switchToPatient').addEventListener('click', function() {
+    document.getElementById('doctorForm').classList.remove('show');
+    document.getElementById('patientForm').classList.remove('hide');
+});
+
+// Password toggle
+function setupPasswordToggle(toggleId, inputId) {
+    var toggle = document.getElementById(toggleId);
+    var input  = document.getElementById(inputId);
+    if (toggle && input) {
+        toggle.addEventListener('click', function() {
+            input.type = input.type === 'password' ? 'text' : 'password';
+            this.classList.toggle('bi-eye-fill');
+            this.classList.toggle('bi-eye-slash-fill');
+        });
+    }
+}
+setupPasswordToggle('togglePatientPassword', 'patientPassword');
+setupPasswordToggle('toggleDoctorPassword',  'doctorPassword');
+
+// Validation
+function validateName(name) {
+    if (!name) return { valid:false, message:'Full name is required' };
+    if (name.length < 2) return { valid:false, message:'Name must be at least 2 characters' };
+    if (!/^[A-Za-z\s.]+$/.test(name)) return { valid:false, message:'Name can only contain letters and spaces' };
+    return { valid:true };
+}
+function validatePhone(phone) {
+    if (!phone) return { valid:false, message:'Mobile number is required' };
+    if (!/^[0-9]{10}$/.test(phone)) return { valid:false, message:'Mobile number must be 10 digits' };
+    return { valid:true };
+}
+function validateEmail(email) {
+    if (!email) return { valid:false, message:'Email is required' };
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { valid:false, message:'Enter a valid email address' };
+    return { valid:true };
+}
+function validatePassword(password) {
+    if (!password) return { valid:false, message:'Password is required' };
+    if (password.length < 8) return { valid:false, message:'Password must be at least 8 characters' };
+    if (!/[a-z]/.test(password)) return { valid:false, message:'Must contain a lowercase letter' };
+    if (!/[A-Z]/.test(password)) return { valid:false, message:'Must contain an uppercase letter' };
+    if (!/[0-9]/.test(password)) return { valid:false, message:'Must contain a number' };
+    return { valid:true };
+}
+
+// Clear on input
+['patientName','patientPhone','patientEmail','patientPassword'].forEach(function(id) {
+    var input = document.getElementById(id);
+    var error = document.getElementById(id + 'Error');
+    var status = document.getElementById('patientStatus');
+    input.addEventListener('input', function() {
+        if (id === 'patientPhone') this.value = this.value.replace(/[^0-9]/g, '');
+        this.classList.remove('error');
+        error.classList.remove('show');
+        status.textContent = '';
+    });
+});
+['doctorName','doctorPhone','doctorEmail','doctorPassword'].forEach(function(id) {
+    var input = document.getElementById(id);
+    var error = document.getElementById(id + 'Error');
+    var status = document.getElementById('doctorStatus');
+    input.addEventListener('input', function() {
+        if (id === 'doctorPhone') this.value = this.value.replace(/[^0-9]/g, '');
+        this.classList.remove('error');
+        error.classList.remove('show');
+        status.textContent = '';
+    });
+});
+
+// Patient submit
+document.getElementById('patientForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var fields = { name: document.getElementById('patientName'), phone: document.getElementById('patientPhone'), email: document.getElementById('patientEmail'), password: document.getElementById('patientPassword') };
+    var errors = { name: document.getElementById('patientNameError'), phone: document.getElementById('patientPhoneError'), email: document.getElementById('patientEmailError'), password: document.getElementById('patientPasswordError') };
+    var status = document.getElementById('patientStatus');
+    var btn    = document.getElementById('patientSubmitBtn');
+    Object.values(fields).forEach(function(f) { f.classList.remove('error'); });
+    Object.values(errors).forEach(function(e) { e.classList.remove('show'); });
+    status.textContent = '';
+    var isValid = true;
+    var validations = { name: validateName(fields.name.value.trim()), phone: validatePhone(fields.phone.value.trim()), email: validateEmail(fields.email.value.trim()), password: validatePassword(fields.password.value.trim()) };
+    Object.keys(validations).forEach(function(key) {
+        if (!validations[key].valid) {
+            fields[key].classList.add('error');
+            errors[key].textContent = validations[key].message;
+            errors[key].classList.add('show');
+            isValid = false;
+        }
+    });
+    if (isValid) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading"></span>';
+        carevoRegister('patient', fields.name.value.trim(), fields.phone.value.trim(), fields.email.value.trim(), fields.password.value.trim(), btn, status);
+    }
+});
+
+// Doctor submit
+document.getElementById('doctorForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var fields = { name: document.getElementById('doctorName'), phone: document.getElementById('doctorPhone'), email: document.getElementById('doctorEmail'), password: document.getElementById('doctorPassword') };
+    var errors = { name: document.getElementById('doctorNameError'), phone: document.getElementById('doctorPhoneError'), email: document.getElementById('doctorEmailError'), password: document.getElementById('doctorPasswordError') };
+    var status = document.getElementById('doctorStatus');
+    var btn    = document.getElementById('doctorSubmitBtn');
+    Object.values(fields).forEach(function(f) { f.classList.remove('error'); });
+    Object.values(errors).forEach(function(e) { e.classList.remove('show'); });
+    status.textContent = '';
+    var isValid = true;
+    var validations = { name: validateName(fields.name.value.trim()), phone: validatePhone(fields.phone.value.trim()), email: validateEmail(fields.email.value.trim()), password: validatePassword(fields.password.value.trim()) };
+    Object.keys(validations).forEach(function(key) {
+        if (!validations[key].valid) {
+            fields[key].classList.add('error');
+            errors[key].textContent = validations[key].message;
+            errors[key].classList.add('show');
+            isValid = false;
+        }
+    });
+    if (isValid) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading"></span>';
+        carevoRegister('doctor', fields.name.value.trim(), fields.phone.value.trim(), fields.email.value.trim(), fields.password.value.trim(), btn, status);
+    }
+});
+
+// Hamburger
+// Hamburger
+var burger = document.getElementById('hamburger');
+if (burger) {
+    burger.addEventListener('click', function() {
+        burger.classList.toggle('open');
+        document.querySelector('.navlinks').classList.toggle('open');
+        document.querySelector('.navbtns').classList.toggle('open');
+    });
+}
+</script>
+</body>
+</html>

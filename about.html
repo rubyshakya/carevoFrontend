@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>About</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"/>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+    * { font-family: 'Poppins', sans-serif;
+     box-sizing: border-box;
+      margin: 0;
+       padding: 0; 
+      }
+
+    html { 
+      scroll-behavior: smooth; 
+    }
+    body { 
+      overflow-x: hidden; 
+      background: #fff; }
+
+    #topnav {
+        width: 1390px;
+        height: 90px;
+        background: aliceblue;
+        border-radius: 12px;
+        position: fixed;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 999;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 36px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+
+    .logo { font-size: 28px; font-weight: 700; }
+    .logo span { color: #3a2a99; }
+
+    .navlinks { list-style: none; display: flex; gap: 36px; }
+    .navlinks li { position: relative; cursor: pointer; }
+    .navlinks li a { font-size: 16px; color: #222; text-decoration: none; transition: color 0.3s; }
+    .navlinks li::after { content: ''; position: absolute; left: 0; bottom: -4px; width: 0; height: 3px; background: #6ac3ff; transition: width 0.3s; }
+    .navlinks li:hover::after, .navlinks li.active::after { width: 100%; }
+    .navlinks li:hover a { color: #3a2a99; }
+
+    .navbtns { display: flex; gap: 12px; align-items: center; }
+
+    .btn-signin {
+      padding: 11px 28px; border-radius: 50px;
+      border: 2px solid #2a2a7e; color: #2a2a7e;
+      font-size: 15px; font-weight: 600;
+      text-decoration: none; display: flex; align-items: center; gap: 6px;
+      transition: all 0.3s;
+    }
+    .btn-signin:hover { background: #2a2a7e; color: #fff; transform: translateY(-2px); }
+
+    .btn-register {
+      padding: 11px 28px; border-radius: 50px;
+      background: #234257; color: #fff;
+      font-size: 15px; font-weight: 600;
+      text-decoration: none; transition: all 0.3s;
+    }
+    .btn-register:hover { background: #2a2a7e; transform: translateY(-2px); }
+
+    .menu-toggle { display: none; flex-direction: column; gap: 5px; background: none; border: none; cursor: pointer; padding: 4px; }
+    .menu-toggle span { display: block; width: 26px; height: 3px; background: #222; border-radius: 3px; transition: all 0.3s; }
+    .menu-toggle.open span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+    .menu-toggle.open span:nth-child(2) { opacity: 0; }
+    .menu-toggle.open span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+    #hero {
+      height: 100vh;
+      background: linear-gradient(135deg, #0c1e3d 0%, #1a3a5c 50%, #234257 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 110px 24px 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #hero::before {
+      content: '';
+      position: absolute; top: -120px; right: -120px;
+      width: 500px; height: 500px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(106,195,255,0.18), transparent 70%);
+      pointer-events: none;
+    }
+    #hero::after {
+      content: '';
+      position: absolute; bottom: -100px; left: -100px;
+      width: 420px; height: 420px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(58,42,153,0.25), transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-eyebrow {
+      font-size: 11px; font-weight: 500;
+      letter-spacing: 4px; text-transform: uppercase;
+      color: #6ac3ff; margin-bottom: 22px;
+      position: relative; z-index: 1;
+    }
+
+    #hero h1 {
+      font-size: clamp(38px, 5.5vw, 66px);
+      font-weight: 700; color: #fff;
+      line-height: 1.12; max-width: 760px;
+      margin-bottom: 24px;
+      position: relative; z-index: 1;
+    }
+
+    #hero h1 span { color: #6ac3ff; }
+
+    #hero p {
+      font-size: 18px; color: rgba(255,255,255,0.58);
+      max-width: 520px; line-height: 1.8;
+      margin-bottom: 20px;
+      position: relative; z-index: 1;
+    }
+
+    .hero-cta {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 15px 42px; border-radius: 50px;
+      background: #234257; color: #fff;
+      font-size: 15px; font-weight: 600;
+      text-decoration: none;
+      border: 2px solid rgba(106,195,255,0.35);
+      transition: all 0.3s;
+      position: relative; z-index: 1;
+    }
+    .hero-cta:hover { background: #3a2a99; border-color: #6ac3ff; transform: translateY(-3px); }
+
+    .page-body { padding-top: 0; }
+
+    .section-wrap {
+      max-width: 1100px; margin: 0 auto;
+      padding: 80px 60px;
+    }
+
+    .alt-bg { background: #f4f7fb; }
+
+    .section-tag {
+      font-size: 11px; font-weight: 600;
+      letter-spacing: 3.5px; text-transform: uppercase;
+      color: #3a2a99; margin-bottom: 14px;
+    }
+
+    .section-wrap h2 {
+      font-size: 30px; font-weight: 700;
+      color: #0c1e3d; margin-bottom: 18px; line-height: 1.25;
+    }
+
+    .section-wrap .lead {
+      font-size: 16px; color: #64748b;
+      max-width: 680px; line-height: 1.85;
+    }
+
+    .steps { margin-top: 52px; display: flex; flex-direction: column; }
+
+    .step {
+      display: grid; grid-template-columns: 60px 1fr;
+      gap: 28px; padding: 36px 0;
+      border-bottom: 1px solid #e2e8f0;
+      align-items: start;
+    }
+    .step:last-child { border-bottom: none; }
+
+    .step-num {
+      width: 46px; height: 46px; border-radius: 50%;
+      border: 1.5px solid #3a2a99;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 600; color: #3a2a99;
+      flex-shrink: 0; margin-top: 2px;
+    }
+
+    .step h3 { font-size: 17px; font-weight: 600; color: #0c1e3d; margin-bottom: 8px; }
+    .step p  { font-size: 15px; color: #64748b; line-height: 1.75; }
+
+    .section-wrap.side-wrap {
+      display: flex;
+      align-items: center;
+      gap: 64px;
+    }
+    .side-wrap.reverse { flex-direction: row-reverse; }
+
+    .side-content { flex: 1; min-width: 0; }
+    .side-photo {
+      flex: 0 0 400px;
+      height: 480px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #dde6f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .side-photo img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .side-photo img[src=""] { display: none; }
+    .side-photo:has(img[src=""])::before {
+      content: '\F3EF';
+      font-family: 'bootstrap-icons';
+      font-size: 48px;
+      color: #94a3b8;
+    }
+
+    .sitefooter {
+      background: linear-gradient(135deg, #0c1e3d, #1e293b, #0f172a, #020617);
+      color: #f7f7f7; padding: 60px 80px;
+      display: flex; justify-content: space-between; gap: 60px; flex-wrap: wrap;
+    }
+
+    .footerleft p { font-size: 14px; margin-bottom: 6px; }
+
+    .socialicons { display: flex; gap: 14px; margin-top: 18px; }
+    .socialicons i { font-size: 20px; cursor: pointer; transition: all 0.3s; color: #ccc; }
+    .socialicons i:hover { color: #60a5fa; transform: scale(1.2); }
+
+    .footerlinks { display: flex; gap: 60px; }
+    .footerlinks h4 { font-size: 15px; font-weight: 600; color: #fff; margin-bottom: 14px; }
+    .footerlinks p  { font-size: 13px; color: #cbd5e1; cursor: pointer; margin-bottom: 8px; transition: color 0.2s; }
+    .footerlinks p:hover { color: #60a5fa; }
+
+    .copyright {
+      background: #020617; text-align: center;
+      padding: 14px; color: #94a3b8; font-size: 13px;
+    }
+
+    @media (max-width: 1440px) { #topnav { width: 95%; } }
+
+    @media (max-width: 992px) {
+      .menu-toggle { display: flex; }
+      #topnav { width: 95%; height: auto; padding: 16px 20px; top: 6px; flex-wrap: wrap; }
+      .navlinks { display: none; flex-direction: column; width: 100%; order: 3; padding: 12px 0 4px; gap: 6px; }
+      .navlinks.open { display: flex; }
+      .navbtns { display: none; flex-direction: row; width: 100%; order: 4; padding-bottom: 8px; }
+      .navbtns.open { display: flex; }
+      .side-wrap, .side-wrap.reverse { flex-direction: column; }
+      .side-photo { flex: none; width: 100%; height: 260px; }
+      .sitefooter { padding: 50px 30px; }
+      .footerlinks { gap: 30px; flex-wrap: wrap; }
+    }
+
+    @media (max-width: 600px) {
+      #topnav { padding: 12px 16px; border-radius: 0; }
+      .logo { font-size: 22px; }
+      #hero h1 { font-size: 32px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<div id="topnav">
+  <h1 class="logo">CARE<span>VO</span></h1>
+  <ul class="navlinks">
+    <li><a href="carevo.html#topSection">Home</a></li>
+    <li><a href="carevo.html#connectSection">Individuals</a></li>
+    <li><a href="carevo.html#doctorsSection">Clinicians</a></li>
+    <li><a href="carevo.html#contactsection">Contact Us</a></li>
+  </ul>
+  <div class="navbtns">
+    <a href="login.html" class="btn-signin">Sign In <i class="bi bi-box-arrow-in-right"></i></a>
+    <a href="register.html" class="btn-register">Register</a>
+  </div>
+  <button id="menu-toggle" class="menu-toggle" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <p class="hero-eyebrow">About CAREVO</p>
+  <h1>Find a doctor. <span>Book in minutes.</span></h1>
+  <p>We built CAREVO to remove the difficulty from finding and booking medical care so you can focus on your health.</p>
+  <a class="hero-cta" href="#who">Learn More</a>
+</section>
+
+<div class="page-body">
+
+  <div id="who">
+    <div class="section-wrap side-wrap">
+      <div class="side-content">
+        <p class="section-tag">Who We Are</p>
+        <h2>A smarter way to see a doctor.</h2>
+        <p class="lead">CAREVO is an online appointment platform that connects patients with qualified doctors across all specialties. Whether it is a routine check up, a specialist referral, or urgent care you can search, compare, and book in minutes, entirely online.</p>
+      </div>
+      <div class="side-photo">
+        <img src="projectimages/pin1.jpg" alt="Who we are photo" />
+      </div>
+    </div>
+  </div>
+
+  <div class="alt-bg">
+    <div class="section-wrap side-wrap">
+      <div class="side-content">
+        <p class="section-tag">How It Works</p>
+        <h2>Simple from start to finish.</h2>
+        <p class="lead">No complicated form but with easy understanding. Just three straightforward steps.</p>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div>
+              <h3>Search for a Doctor</h3>
+              <p>Enter a specialty, doctor's name, or your prefered hospital. Search by experience, availability, and rating to find the right fit for you.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div>
+              <h3>Choose Your Appointment</h3>
+              <p>View real time availability and pick the date and time that works for you. No waiting on hold, no back and forth.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div>
+              <h3>Show Up and Get Care</h3>
+              <p>Receive a confirmation. Walk in knowing your appointment is secured and your details are already on file.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="side-photo">
+        <img src="projectimages/pin2.jpg" alt="How it works photo" />
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer class="sitefooter">
+  <div class="footerleft">
+    <p>+977-9800000111</p>
+    <div class="socialicons">
+      <i class="bi bi-facebook"></i>
+      <i class="bi bi-instagram"></i>
+      <i class="bi bi-linkedin"></i>
+      <i class="bi bi-youtube"></i>
+    </div>
+  </div>
+  <div class="footerlinks">
+    <div>
+      <h4>CAREVO</h4>
+      <p>About Us</p>
+      <p>Contact Us</p>
+    </div>
+    <div>
+      <h4>Services</h4>
+      <p>Appointment Booking</p>
+      <p>Find a Doctor</p>
+      <p>Ambulances</p>
+    </div>
+    <div>
+      <h4>Explore</h4>
+      <p>Hospitals</p>
+      <p>Clinics</p>
+      <p>Doctors</p>
+    </div>
+  </div>
+</footer>
+<div class="copyright">Copyright &copy; 2026, CAREVO. All rights reserved.</div>
+
+<script>
+  const menuToggle = document.getElementById('menu-toggle');
+  const navlinks   = document.querySelector('.navlinks');
+  const navbtns    = document.querySelector('.navbtns');
+  menuToggle.addEventListener('click', function () {
+    menuToggle.classList.toggle('open');
+    navlinks.classList.toggle('open');
+    navbtns.classList.toggle('open');
+  });
+
+  document.querySelectorAll('.navlinks li').forEach(function(li) {
+    li.addEventListener('click', function () {
+      document.querySelectorAll('.navlinks li').forEach(l => l.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

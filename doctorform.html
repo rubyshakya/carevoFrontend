@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doctor Registration - CAREVO</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="js/carevo-api.js"></script>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Poppins',sans-serif;min-height:100vh;}
+.page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px 20px;background:linear-gradient(135deg,#0d1b2a 0%,#1a2f44 50%,#0d2137 100%);}
+.wrap{width:100%;max-width:720px;}
+.brand{text-align:center;margin-bottom:26px;}
+.brand h1{font-size:28px;font-weight:800;color:#fff;}
+.brand h1 span{color:#67E8F9;}
+.brand p{font-size:13px;color:rgba(255,255,255,.4);margin-top:4px;}
+.brand .doc-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(8,145,178,.2);border:1px solid rgba(8,145,178,.35);color:#67E8F9;font-size:11.5px;font-weight:600;padding:5px 14px;border-radius:50px;margin-top:10px;}
+.prog{display:flex;align-items:center;justify-content:center;margin-bottom:26px;}
+.pstep{display:flex;align-items:center;gap:8px;}
+.pcircle{width:32px;height:32px;border-radius:50%;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.2);color:rgba(255,255,255,.35);transition:all .3s;}
+.pcircle.active{background:#0891B2;border-color:#0891B2;color:#fff;box-shadow:0 0 0 4px rgba(8,145,178,.25);}
+.pcircle.done{background:#10B981;border-color:#10B981;color:#fff;}
+.plabel{font-size:13px;font-weight:500;color:rgba(255,255,255,.35);transition:color .3s;}
+.plabel.active{color:#67E8F9;}
+.plabel.done{color:#34D399;}
+.pline{width:60px;height:2px;background:rgba(255,255,255,.12);margin:0 12px;border-radius:2px;transition:background .3s;}
+.pline.done{background:#10B981;}
+.card{background:#fff;border-radius:20px;box-shadow:0 24px 72px rgba(0,0,0,.4);overflow:hidden;}
+.card-head{padding:20px 30px 16px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;gap:12px;}
+.hicon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;}
+.hi-b{background:#eff6ff;color:#2563eb;}
+.hi-p{background:#f5f3ff;color:#7c3aed;}
+.card-head h2{font-size:17px;font-weight:700;color:#0f172a;}
+.card-head p{font-size:12.5px;color:#64748b;margin-top:2px;}
+.card-body{padding:24px 30px 26px;}
+.panel{display:none;}
+.panel.active{display:block;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.frow.s1{grid-template-columns:1fr;}
+.frow.s3{grid-template-columns:1fr 1fr 1fr;}
+.fg{display:flex;flex-direction:column;}
+.fg label{font-size:11.5px;font-weight:600;color:#374151;margin-bottom:5px;display:flex;align-items:center;gap:5px;}
+.fg label i{color:#0891B2;font-size:12px;}
+.fg input,.fg select,.fg textarea{padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:9px;font-size:13.5px;font-family:'Poppins',sans-serif;color:#1e293b;background:#f8fafc;transition:all .2s;outline:none;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:#0891B2;background:#fff;box-shadow:0 0 0 3px rgba(8,145,178,.12);}
+.fg textarea{resize:vertical;min-height:68px;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px;}
+.chip{padding:5px 13px;border-radius:50px;border:1.5px solid #e2e8f0;font-size:12px;font-weight:500;color:#475569;cursor:pointer;background:#f8fafc;transition:all .2s;user-select:none;}
+.chip:hover{border-color:#0891B2;color:#0891B2;}
+.chip.on{background:#ecfeff;border-color:#0891B2;color:#0891B2;font-weight:600;}
+.sdiv{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#94a3b8;margin:18px 0 12px;padding-bottom:6px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;gap:6px;}
+.sdiv i{color:#0891B2;font-size:12px;}
+.fnav{display:flex;justify-content:space-between;align-items:center;margin-top:22px;padding-top:18px;border-top:1px solid #f1f5f9;}
+.btn-back{padding:9px 22px;border-radius:50px;border:1.5px solid #e2e8f0;color:#64748b;font-size:13px;font-weight:600;font-family:'Poppins',sans-serif;background:#fff;cursor:pointer;transition:all .2s;}
+.btn-back:hover{border-color:#94a3b8;color:#374151;}
+.btn-nxt{padding:10px 26px;border-radius:50px;background:linear-gradient(135deg,#0891B2,#0e7490);color:#fff;font-size:13px;font-weight:700;font-family:'Poppins',sans-serif;border:none;cursor:pointer;box-shadow:0 5px 16px rgba(8,145,178,.35);display:flex;align-items:center;gap:6px;transition:all .2s;}
+.btn-nxt:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(8,145,178,.45);}
+.btn-nxt.g{background:linear-gradient(135deg,#10B981,#059669);box-shadow:0 5px 16px rgba(16,185,129,.35);}
+.btn-nxt.g:hover{box-shadow:0 9px 22px rgba(16,185,129,.45);}
+.moverlay{display:none;position:fixed;inset:0;background:rgba(2,56,89,.6);backdrop-filter:blur(6px);z-index:999;align-items:center;justify-content:center;}
+.moverlay.show{display:flex;}
+.mbox{background:#fff;width:600px;max-width:94vw;max-height:90vh;border-radius:20px;box-shadow:0 24px 80px rgba(0,0,0,.4);overflow:hidden;display:flex;flex-direction:column;animation:pu .3s cubic-bezier(.34,1.56,.64,1);}
+@keyframes pu{from{transform:translateY(20px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+.mhead{padding:16px 22px;background:#023859;display:flex;align-items:center;justify-content:space-between;}
+.mhead h2{font-size:15px;font-weight:700;color:#fff;display:flex;align-items:center;gap:7px;}
+.mhead h2 i{color:#67E8F9;}
+.mclose{width:28px;height:28px;background:rgba(255,255,255,.1);border:none;border-radius:7px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.6);font-size:12px;transition:all .2s;}
+.mclose:hover{background:rgba(255,255,255,.2);color:#fff;}
+.mbody{padding:20px 22px;overflow-y:auto;flex:1;}
+.rsec{margin-bottom:18px;}
+.rtitle{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#0891B2;margin-bottom:9px;padding-bottom:5px;border-bottom:1px solid #f1f5f9;}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.ritem{background:#f8fafc;border-radius:8px;padding:9px 11px;}
+.ritem.full{grid-column:span 2;}
+.rl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:#94a3b8;margin-bottom:2px;}
+.rv{font-size:13px;font-weight:600;color:#1e293b;word-break:break-word;}
+.tagrow{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px;}
+.rtag{padding:3px 10px;border-radius:50px;font-size:11.5px;font-weight:600;}
+.rt-t{background:#ecfeff;color:#0891B2;}
+.rt-p{background:#f5f3ff;color:#7c3aed;}
+.mfoot{padding:14px 22px;border-top:1px solid #f1f5f9;display:flex;flex-direction:column;gap:8px;align-items:flex-end;}
+.mfoot-btns{display:flex;gap:10px;}
+.btn-edit{padding:9px 20px;border-radius:50px;border:1.5px solid #e2e8f0;color:#64748b;font-size:13px;font-weight:600;font-family:'Poppins',sans-serif;background:#fff;cursor:pointer;}
+.btn-sub{padding:10px 26px;border-radius:50px;background:linear-gradient(135deg,#10B981,#059669);color:#fff;font-size:13px;font-weight:700;font-family:'Poppins',sans-serif;border:none;cursor:pointer;box-shadow:0 5px 16px rgba(16,185,129,.35);display:flex;align-items:center;gap:6px;transition:all .2s;}
+.btn-sub:hover{transform:translateY(-2px);}
+.btn-sub:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+.status-msg{font-size:13px;font-weight:500;min-height:18px;text-align:right;}
+.status-msg.err{color:#ef4444;}
+.status-msg.ok{color:#10b981;}
+.loading{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle;}
+@keyframes spin{to{transform:rotate(360deg);}}
+@media(max-width:600px){.frow,.frow.s3{grid-template-columns:1fr;}.card-body,.card-head{padding:18px 18px;}.rgrid{grid-template-columns:1fr;}.ritem.full{grid-column:span 1;}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="wrap">
+    <div class="brand">
+      <h1>CARE<span>VO</span></h1>
+      <p>Complete your doctor profile to join the network</p>
+      <div><span class="doc-badge"><i class="bi bi-patch-check-fill"></i> Doctor Registration</span></div>
+    </div>
+
+    <div class="prog">
+      <div class="pstep">
+        <div class="pcircle active" id="pc1">1</div>
+        <div class="plabel active" id="pl1">Personal Info</div>
+      </div>
+      <div class="pline" id="pline"></div>
+      <div class="pstep">
+        <div class="pcircle" id="pc2">2</div>
+        <div class="plabel" id="pl2">Professional Info</div>
+      </div>
+    </div>
+
+    <div class="card">
+
+      <!-- STEP 1: Personal -->
+      <div id="s1" class="panel active">
+        <div class="card-head">
+          <div class="hicon hi-b"><i class="bi bi-person-circle"></i></div>
+          <div><h2>Personal Information</h2><p>Basic details about you</p></div>
+        </div>
+        <div class="card-body">
+          <div class="frow">
+            <div class="fg"><label><i class="bi bi-person"></i> Full Name</label><input type="text" id="fname" placeholder="e.g. Dr. Farhanna Bhatt"></div>
+            <div class="fg"><label><i class="bi bi-gender-ambiguous"></i> Gender</label><select id="fgender"><option value="">Select gender</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+          </div>
+          <div class="frow s3">
+            <div class="fg"><label><i class="bi bi-calendar3"></i> Date of Birth</label><input type="date" id="fdob"></div>
+            <div class="fg"><label><i class="bi bi-hash"></i> Age</label><input type="number" id="fage" placeholder="35" min="24" max="80"></div>
+            <div class="fg"><label><i class="bi bi-telephone"></i> Phone</label><input type="tel" id="fphone" placeholder="98XXXXXXXX"></div>
+          </div>
+          <div class="frow">
+            <div class="fg"><label><i class="bi bi-envelope"></i> Email</label><input type="email" id="femail" placeholder="doctor@example.com"></div>
+            <div class="fg"><label><i class="bi bi-geo-alt"></i> Address</label><input type="text" id="faddress" placeholder="Kathmandu, Nepal"></div>
+          </div>
+          <div class="fnav">
+            <div></div>
+            <button class="btn-nxt" onclick="goStep(2)">Next: Professional Info <i class="bi bi-arrow-right"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: Professional -->
+      <div id="s2" class="panel">
+        <div class="card-head">
+          <div class="hicon hi-p"><i class="bi bi-hospital"></i></div>
+          <div><h2>Professional Information</h2><p>Your medical credentials and practice details</p></div>
+        </div>
+        <div class="card-body">
+          <div class="sdiv"><i class="bi bi-award"></i> Qualifications</div>
+          <div class="frow">
+            <div class="fg"><label><i class="bi bi-mortarboard"></i> Primary Degree</label>
+              <select id="fdegree"><option value="">Select degree</option><option>MBBS</option><option>BDS</option><option>BAMS</option><option>MD</option><option>MS</option><option>MCh</option><option>DNB</option><option>DM</option><option>PhD (Medical)</option></select>
+            </div>
+            <div class="fg"><label><i class="bi bi-plus-circle"></i> Additional Qualifications</label><input type="text" id="fextraqual" placeholder="e.g. MD Cardiology, FRCS"></div>
+          </div>
+          <div class="frow">
+            <div class="fg"><label><i class="bi bi-building"></i> Medical University / College</label><input type="text" id="funiversity" placeholder="e.g. BPKIHS, TU IOM, AIIMS"></div>
+            <div class="fg"><label><i class="bi bi-card-text"></i> NMC License No.</label><input type="text" id="flicense" placeholder="e.g. NMC-12345"></div>
+          </div>
+
+          <div class="sdiv"><i class="bi bi-briefcase"></i> Specialization & Experience</div>
+          <div class="frow">
+            <div class="fg"><label><i class="bi bi-stethoscope"></i> Primary Specialization</label>
+              <select id="fspec">
+                <option value="">Select specialization</option>
+                <option>General Physician</option><option>Cardiologist</option><option>Dermatologist</option>
+                <option>Neurologist</option><option>Orthopedic Surgeon</option><option>Pediatrician</option>
+                <option>Gynecologist</option><option>Ophthalmologist</option><option>ENT Specialist</option>
+                <option>Psychiatrist</option><option>Endocrinologist</option><option>Gastroenterologist</option>
+                <option>Urologist</option><option>Pulmonologist</option><option>Oncologist</option><option>Other</option>
+              </select>
+            </div>
+            <div class="fg"><label><i class="bi bi-clock-history"></i> Years of Experience</label><input type="number" id="fexp" placeholder="e.g. 10" min="0" max="60"></div>
+          </div>
+          <div class="fg" style="margin-bottom:14px;">
+            <label><i class="bi bi-tags"></i> Sub-specializations / Areas of Focus</label>
+            <div class="chips" id="subspec">
+              <div class="chip" onclick="tc(this)">Diabetes Management</div>
+              <div class="chip" onclick="tc(this)">Sports Medicine</div>
+              <div class="chip" onclick="tc(this)">Pediatric Surgery</div>
+              <div class="chip" onclick="tc(this)">Cosmetic Dermatology</div>
+              <div class="chip" onclick="tc(this)">Interventional Cardiology</div>
+              <div class="chip" onclick="tc(this)">Spine Surgery</div>
+              <div class="chip" onclick="tc(this)">Critical Care</div>
+              <div class="chip" onclick="tc(this)">Geriatrics</div>
+              <div class="chip" onclick="tc(this)">Palliative Care</div>
+            </div>
+          </div>
+
+          <div class="sdiv"><i class="bi bi-hospital"></i> Hospital & Clinic</div>
+          <div class="frow">
+            <div class="fg"><label><i class="bi bi-hospital"></i> Primary Hospital</label><input type="text" id="fhospital" placeholder="e.g. Bir Hospital, Norvic Hospital"></div>
+            <div class="fg"><label><i class="bi bi-geo-alt"></i> Hospital Location</label><input type="text" id="fhosploc" placeholder="e.g. Mahaboudha, Kathmandu"></div>
+          </div>
+          <div class="frow">
+            <div class="fg"><label><i class="bi bi-shop"></i> Private Clinic Name (optional)</label><input type="text" id="fclinic" placeholder="e.g. Bhatt Medical Clinic"></div>
+            <div class="fg"><label><i class="bi bi-geo"></i> Clinic Location</label><input type="text" id="fclinicLoc" placeholder="e.g. New Baneshwor"></div>
+          </div>
+
+          <div class="sdiv"><i class="bi bi-clock"></i> Availability & Consultation</div>
+          <div class="frow s3">
+            <div class="fg"><label><i class="bi bi-currency-rupee"></i> Consultation Fee (Rs.)</label><input type="number" id="ffee" placeholder="e.g. 1000"></div>
+            <div class="fg"><label><i class="bi bi-hourglass-split"></i> Avg. Consult Duration</label>
+              <select id="fduration"><option value="">Select</option><option>10 minutes</option><option>15 minutes</option><option>20 minutes</option><option>30 minutes</option><option>45 minutes</option><option>60 minutes</option></select>
+            </div>
+            <div class="fg"><label><i class="bi bi-translate"></i> Languages Spoken</label><input type="text" id="flangs" placeholder="e.g. Nepali, Hindi, English"></div>
+          </div>
+          <div class="fg" style="margin-bottom:14px;">
+            <label><i class="bi bi-calendar-week"></i> Available Days</label>
+            <div class="chips" id="availDays">
+              <div class="chip" onclick="tc(this)">Mon</div><div class="chip" onclick="tc(this)">Tue</div>
+              <div class="chip" onclick="tc(this)">Wed</div><div class="chip" onclick="tc(this)">Thu</div>
+              <div class="chip" onclick="tc(this)">Fri</div><div class="chip" onclick="tc(this)">Sat</div>
+              <div class="chip" onclick="tc(this)">Sun</div>
+            </div>
+          </div>
+          <div class="fg" style="margin-bottom:0;">
+            <label><i class="bi bi-chat-left-text"></i> Professional Bio</label>
+            <textarea id="fbio" placeholder="Brief description of your practice and expertise..."></textarea>
+          </div>
+
+          <div class="fnav">
+            <button class="btn-back" onclick="goStep(1)"><i class="bi bi-arrow-left"></i> Back</button>
+            <button class="btn-nxt g" onclick="openReview()"><i class="bi bi-eye"></i> Review Before Submit</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- REVIEW MODAL -->
+<div class="moverlay" id="rm">
+  <div class="mbox">
+    <div class="mhead">
+      <h2><i class="bi bi-clipboard-check"></i> Review Your Details</h2>
+      <button class="mclose" onclick="cr()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="mbody" id="rb"></div>
+    <div class="mfoot">
+      <div class="status-msg" id="statusMsg"></div>
+      <div class="mfoot-btns">
+        <button class="btn-edit" onclick="cr()"><i class="bi bi-pencil"></i> Edit</button>
+        <button class="btn-sub" id="submitBtn" onclick="submitForm()"><i class="bi bi-check-circle"></i> Submit</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Guard: must be logged in as a doctor
+var _user = {};
+try { _user = JSON.parse(sessionStorage.getItem('carevoUser') || '{}'); } catch(e) {}
+if (!_user.user_id) { window.location.href = 'login.html'; }
+
+function tc(el){el.classList.toggle('on');}
+function gc(id){var a=[];document.querySelectorAll('#'+id+' .chip.on').forEach(function(c){a.push(c.textContent.trim());});return a;}
+function v(id){return(document.getElementById(id)||{}).value||'';}
+
+// Pre-fill email + name from session
+window.addEventListener('DOMContentLoaded', function(){
+  if(_user.name){var fn=document.getElementById('fname');if(fn) fn.value=_user.name;}
+  if(_user.email){var fe=document.getElementById('femail');if(fe) fe.value=_user.email;}
+});
+
+function goStep(n){
+  document.getElementById('s1').classList.remove('active');
+  document.getElementById('s2').classList.remove('active');
+  document.getElementById('s'+n).classList.add('active');
+  var pc1=document.getElementById('pc1'),pc2=document.getElementById('pc2');
+  var pl1=document.getElementById('pl1'),pl2=document.getElementById('pl2');
+  var ln=document.getElementById('pline');
+  if(n===1){pc1.className='pcircle active';pc1.innerHTML='1';pl1.className='plabel active';pc2.className='pcircle';pc2.innerHTML='2';pl2.className='plabel';ln.className='pline';}
+  else{pc1.className='pcircle done';pc1.innerHTML='<i class="bi bi-check-lg"></i>';pl1.className='plabel done';pc2.className='pcircle active';pc2.innerHTML='2';pl2.className='plabel active';ln.className='pline done';}
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function ri(lbl,val,full){return '<div class="ritem'+(full?' full':'')+'"><div class="rl">'+lbl+'</div><div class="rv">'+(val||'—')+'</div></div>';}
+
+function openReview(){
+  var ss=gc('subspec'),ad=gc('availDays');
+  var h='';
+  h+='<div class="rsec"><div class="rtitle"><i class="bi bi-person-circle"></i> Personal Information</div><div class="rgrid">';
+  h+=ri('Full Name',v('fname'))+ri('Gender',v('fgender'))+ri('Date of Birth',v('fdob'))+ri('Age',v('fage')?v('fage')+' years':'')+ri('Phone',v('fphone'))+ri('Email',v('femail'))+ri('Address',v('faddress'),true);
+  h+='</div></div>';
+  h+='<div class="rsec"><div class="rtitle"><i class="bi bi-award"></i> Qualifications</div><div class="rgrid">';
+  h+=ri('Primary Degree',v('fdegree'))+ri('Additional Quals',v('fextraqual'))+ri('University / College',v('funiversity'),true)+ri('NMC License No.',v('flicense'))+ri('Specialization',v('fspec'))+ri('Experience',v('fexp')?v('fexp')+' years':'');
+  if(ss.length){h+='<div class="ritem full"><div class="rl">Sub-specializations</div><div class="tagrow">';ss.forEach(function(s){h+='<span class="rtag rt-p">'+s+'</span>';});h+='</div></div>';}
+  h+='</div></div>';
+  h+='<div class="rsec"><div class="rtitle"><i class="bi bi-hospital"></i> Hospital & Clinic</div><div class="rgrid">';
+  h+=ri('Primary Hospital',v('fhospital'))+ri('Hospital Location',v('fhosploc'))+ri('Private Clinic',v('fclinic')||'None')+ri('Clinic Location',v('fclinicLoc')||'—');
+  h+='</div></div>';
+  h+='<div class="rsec"><div class="rtitle"><i class="bi bi-clock"></i> Availability</div><div class="rgrid">';
+  h+=ri('Consultation Fee','Rs. '+(v('ffee')||'—'))+ri('Duration',v('fduration'))+ri('Languages',v('flangs'),true);
+  if(ad.length){h+='<div class="ritem full"><div class="rl">Available Days</div><div class="tagrow">';ad.forEach(function(d){h+='<span class="rtag rt-t">'+d+'</span>';});h+='</div></div>';}
+  if(v('fbio')){h+=ri('Bio',v('fbio'),true);}
+  h+='</div></div>';
+  document.getElementById('rb').innerHTML=h;
+  document.getElementById('rm').classList.add('show');
+}
+
+function cr(){document.getElementById('rm').classList.remove('show');}
+
+async function submitForm(){
+  var btn = document.getElementById('submitBtn');
+  var msg = document.getElementById('statusMsg');
+  msg.textContent = '';
+  msg.className = 'status-msg';
+
+  var availDays = gc('availDays');
+  var subspec   = gc('subspec');
+
+  // Build education string from parts
+  var edu = v('fdegree');
+  if(v('fextraqual'))  edu += ', '  + v('fextraqual');
+  if(v('funiversity')) edu += ' — ' + v('funiversity');
+
+  // Build availability string
+  var avail = availDays.join(', ');
+  if(v('fduration')) avail += ' (' + v('fduration') + ')';
+
+  var profileData = {
+    user_id:          _user.user_id,
+    specialization:   v('fspec'),
+    hospital:         v('fhospital'),
+    hospital_location:v('fhosploc'),
+    clinic_name:      v('fclinic'),
+    clinic_location:  v('fclinicLoc'),
+    experience_years: v('fexp') || null,
+    license_number:   v('flicense'),
+    education:        edu,
+    availability:     avail,
+    consultation_fee: v('ffee') ? 'Rs. ' + v('ffee') : null,
+    languages:        v('flangs'),
+    about:            v('fbio'),
+  };
+
+  if(!profileData.specialization){ msg.className='status-msg err'; msg.textContent='Specialization is required.'; return; }
+  if(!profileData.hospital)       { msg.className='status-msg err'; msg.textContent='Hospital is required.'; return; }
+  if(!profileData.license_number) { msg.className='status-msg err'; msg.textContent='NMC License is required.'; return; }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading"></span> Saving...';
+
+  try {
+    var data = await carevoSaveDoctorProfile(profileData);
+
+    if(data.status === 'success'){
+      // Cache extra personal fields in sessionStorage for dashboard display
+      sessionStorage.setItem('carevoDoctor', JSON.stringify({
+        name:      v('fname') || _user.name,
+        email:     v('femail') || _user.email,
+        gender:    v('fgender'),
+        dob:       v('fdob'),
+        age:       v('fage'),
+        phone:     v('fphone'),
+        address:   v('faddress'),
+        degree:    v('fdegree'),
+        extraQual: v('fextraqual'),
+        university:v('funiversity'),
+        license:   v('flicense'),
+        spec:      v('fspec'),
+        exp:       v('fexp'),
+        subspec:   subspec,
+        hospital:  v('fhospital'),
+        hospLoc:   v('fhosploc'),
+        clinic:    v('fclinic'),
+        clinicLoc: v('fclinicLoc'),
+        fee:       v('ffee'),
+        duration:  v('fduration'),
+        langs:     v('flangs'),
+        availDays: availDays,
+        bio:       v('fbio'),
+      }));
+      msg.className = 'status-msg ok';
+      msg.textContent = '✓ Profile saved! Redirecting...';
+      setTimeout(function(){ window.location.href = 'docdashboard.html'; }, 1200);
+    } else {
+      msg.className = 'status-msg err';
+      msg.textContent = data.message || 'Failed to save. Try again.';
+      btn.disabled = false;
+      btn.innerHTML = '<i class="bi bi-check-circle"></i> Submit';
+    }
+  } catch(e){
+    msg.className = 'status-msg err';
+    msg.textContent = 'Network error. Is XAMPP running?';
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-check-circle"></i> Submit';
+  }
+}
+</script>
+</body>
+</html>

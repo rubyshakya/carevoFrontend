@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAREVO</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        *{ 
+            font-family: 'Poppins', sans-serif; 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; }
+      
+
+        #topnav {
+            width: 1390px;
+            height: 90px;
+            background: aliceblue;
+            border-radius: 12px;
+            position: fixed;
+           
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 36px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .logo { font-size: 28px; font-weight: 700; }
+        .logo span { color: #3a2a99; }
+
+        .navlinks { list-style: none; display: flex; gap: 36px; }
+        .navlinks li { position: relative; cursor: pointer; }
+        .navlinks li a { font-size: 16px; color: #222; text-decoration: none; transition: color 0.3s; }
+        .navlinks li::after { content: ''; position: absolute; left: 0; bottom: -4px; width: 0; height: 3px; background: #6ac3ff; transition: width 0.3s; }
+        .navlinks li:hover::after, .navlinks li.active::after { width: 100%; }
+        .navlinks li:hover a { color: #3a2a99; }
+
+        .navbtns { display: flex; gap: 12px; align-items: center; }
+
+        .btn-signin {
+            padding: 11px 28px;
+            border-radius: 50px;
+            border: 2px solid #2a2a7e;
+            color: #2a2a7e;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s;
+        }
+        .btn-signin:hover { background: #2a2a7e; color: #fff; transform: translateY(-2px); }
+
+        .btn-register {
+            padding: 11px 28px;
+            border-radius: 50px;
+            background: #234257;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        .btn-register:hover { background: #2a2a7e; transform: translateY(-2px); }
+
+        .hamburger { display: none; flex-direction: column; gap: 5px; background: none; border: none; cursor: pointer; padding: 4px; }
+        .hamburger span { display: block; width: 26px; height: 3px; background: #222; border-radius: 3px; transition: all 0.3s; }
+        .hamburger.open span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+        .hamburger.open span:nth-child(2) { opacity: 0; }
+        .hamburger.open span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+        #hero { height: 700px; position: relative; }
+        #hero img.herobg { width: 100%; height: 750px; object-fit: cover; display: block; }
+
+        #searchbox {
+            width: 760px;
+            height: 52px;
+            border-radius: 40px;
+            position: absolute;
+            top: 130px;
+            left: 50%;
+            transform: translateX(-50%);
+            border: none;
+            padding: 0 24px;
+            font-size: 15px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+            outline: none;
+        }
+
+        #herosearchbtn {
+            position: absolute;
+            top: 136px;
+            left: calc(50% + 270px);
+            padding: 0 28px;
+            height: 40px;
+            border-radius: 40px;
+            background: #18305a;
+            color: #fff;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        #herosearchbtn:hover { background: #3b82f6; }
+
+        #getcare {
+            position: absolute;
+            bottom: 80px;
+            left: 70px;
+            padding: 14px 25px;
+            border-radius: 50px;
+            background: rgba(255,255,255,0.85);
+            color: #18305a;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            backdrop-filter: blur(4px);
+        }
+        #getcare:hover { background: #18305a; color: #fff; transform: scale(1.05); }
+
+        #mainbody { background: linear-gradient(135deg, #f8fafc, #e0f2fe); padding: 80px 0 60px; }
+
+        #mainbody > h2 {
+            text-align: center;
+            font-size: 28px;
+            font-weight: 600;
+            color: #1e293b;
+            line-height: 1.55;
+            margin-bottom: 60px;
+            padding: 0 20px;
+        }
+
+        #servicecards {
+            display: flex;
+            gap: 40px;
+            width: 1100px;
+            margin: 0 auto 80px;
+        }
+
+        .scard {
+            flex: 1;
+            background: #fff;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 8px 28px rgba(0,0,0,0.09);
+            transition: transform 0.35s, box-shadow 0.35s;
+        }
+        .scard:hover { transform: translateY(-12px); box-shadow: 0 20px 45px rgba(0,0,0,0.16); }
+        .scard img { width: 100%; height: 200px; object-fit: contain; padding: 16px; }
+        .scard-text { padding: 0 22px 28px; }
+        .scard-text h3 { font-size: 18px; font-weight: 700; color: #8a2d44; margin-bottom: 10px; }
+        .scard-text p { font-size: 14px; color: #555; line-height: 1.65; }
+
+        #aboutsection {
+            text-align: center;
+            background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+            padding: 80px 40px;
+            margin-bottom: 80px;
+        }
+        #aboutsection h4 { font-size: 30px; font-weight: 700; color: #5e2428; margin-bottom: 18px; }
+        #aboutsection p { font-size: 17px; color: #475569; line-height: 1.8; max-width: 720px; margin: 0 auto 36px; }
+
+        .aboutbtn {
+            display: inline-block;
+            padding: 14px 40px;
+            border-radius: 50px;
+            border: 2.5px solid navy;
+            color: navy;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        .aboutbtn:hover { background: #122141; color: #fff; transform: translateY(-3px); }
+
+        #stats {
+            width: 1200px;
+            height: 670px;
+            margin: 0 auto 80px;
+            position: relative;
+        }
+
+        #div1 { border-radius: 20px; width: 290px; height: 390px; position: absolute; background: azure; box-shadow: 5px 5px 15px rgba(0,0,0,0.15); cursor: pointer; transition: box-shadow 0.2s; }
+        #div2 { border-radius: 20px; width: 290px; height: 260px; position: absolute; top: 400px; background: azure; box-shadow: 5px 5px 15px rgba(0,0,0,0.15); cursor: pointer; }
+        #div2 img { border-radius: 20px; width: 290px; height: 260px; object-fit: cover; display: block; }
+        #div3 { border-radius: 20px; width: 290px; height: 190px; position: absolute; left: 300px; background: azure; box-shadow: 5px 5px 15px rgba(0,0,0,0.15); cursor: pointer; }
+        #div4 { border-radius: 20px; width: 290px; height: 190px; position: absolute; left: 600px; background: azure; box-shadow: 5px 5px 15px rgba(0,0,0,0.15); cursor: pointer; }
+        #div5 { border-radius: 20px; width: 290px; height: 190px; position: absolute; left: 600px; top: 470px; background: azure; box-shadow: 5px 5px 15px rgba(0,0,0,0.15); cursor: pointer; }
+        #div6 { border-radius: 20px; width: 290px; height: 190px; position: absolute; left: 300px; top: 470px; background: azure; box-shadow: 5px 5px 15px rgba(0,0,0,0.15); cursor: pointer; }
+        #div7 { border-radius: 20px; width: 590px; height: 260px; position: absolute; top: 200px; left: 300px; background: azure; box-shadow: 5px 5px 15px rgba(0,0,0,0.15); cursor: pointer; overflow: hidden; }
+        #div7 img { width: 590px; height: 260px; object-fit: cover; display: block; }
+        #div8 { border-radius: 20px; width: 290px; height: 260px; position: absolute; left: 900px; background: azure; box-shadow: 5px 5px 15px rgba(0,0,0,0.15); cursor: pointer; }
+        #div8 img { border-radius: 20px; width: 290px; height: 260px; object-fit: cover; display: block; }
+        #div9 { border-radius: 20px; width: 290px; height: 390px; position: absolute; left: 900px; top: 270px; background: azure; box-shadow: 5px 5px 15px rgba(0,0,0,0.15); cursor: pointer; }
+
+        #smallbanner { height: 400px; overflow: hidden; margin-bottom: 0; }
+        #smallbanner img { width: 100%; height: 400px; object-fit: cover; display: block; }
+
+        .infosection {
+            padding: 90px 60px;
+            background: linear-gradient(135deg, #f0f9ff, #dbeafe);
+        }
+        .infosection.doctors { background: linear-gradient(135deg, #fef3f2, #fce7f3); }
+
+        .infocontainer {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            gap: 70px;
+            align-items: center;
+        }
+        .infocontainer.flipped { flex-direction: row-reverse; }
+
+        .infobox { flex: 1; }
+
+        .infobadge {
+            display: inline-block;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: #fff;
+            padding: 7px 20px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+        .infobadge.pink { background: linear-gradient(135deg, #db2777, #be185d); }
+
+        .infobox h3 {
+            font-size: 34px;
+            font-weight: 700;
+            margin-bottom: 14px;
+            background: linear-gradient(135deg, #1e40af, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .infosection.doctors .infobox h3 {
+            background: linear-gradient(135deg, #9f1239, #db2777);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .infodesc { font-size: 16px; color: #555; line-height: 1.75; margin-bottom: 32px; }
+
+        .featurelist { display: flex; flex-direction: column; gap: 16px; margin-bottom: 36px; }
+
+        .fitem {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 20px;
+            background: rgba(255,255,255,0.75);
+            border-radius: 14px;
+            border: 1px solid rgba(59,130,246,0.1);
+            transition: all 0.3s;
+        }
+        .fitem:hover { background: #fff; box-shadow: 0 6px 20px rgba(59,130,246,0.15); transform: translateX(4px); }
+
+        .ficon {
+            width: 46px; height: 46px;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .ficon i { font-size: 20px; color: #fff; }
+        .ficon.pink { background: linear-gradient(135deg, #db2777, #be185d); }
+
+        .fitem h4 { font-size: 15px; font-weight: 600; color: #1e293b; margin-bottom: 3px; }
+        .fitem p { font-size: 13px; color: #64748b; margin: 0; }
+
+        .actionbtns { display: flex; gap: 16px; flex-wrap: wrap; }
+
+        .btnmain {
+            padding: 14px 36px;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            box-shadow: 0 8px 24px rgba(59,130,246,0.3);
+        }
+        .btnmain:hover { transform: translateY(-3px); box-shadow: 0 14px 32px rgba(59,130,246,0.4); }
+        .btnmain.pink { background: linear-gradient(135deg, #db2777, #be185d); box-shadow: 0 8px 24px rgba(219,39,119,0.3); }
+        .btnmain.pink:hover { box-shadow: 0 14px 32px rgba(219,39,119,0.4); }
+
+        .btnoutline {
+            padding: 14px 36px;
+            border-radius: 50px;
+            border: 2px solid #3b82f6;
+            color: #3b82f6;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+        .btnoutline:hover { background: #3b82f6; color: #fff; transform: translateY(-3px); }
+
+        .imgside { flex: 1; display: flex; justify-content: center; }
+        .imgwrap { position: relative; max-width: 420px; width: 100%; }
+        .imgwrap img { width: 100%; height: auto; border-radius: 22px; box-shadow: 0 16px 50px rgba(0,0,0,0.13); }
+
+        .floatbadge {
+            position: absolute;
+            background: #fff;
+            padding: 10px 18px;
+            border-radius: 50px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.13);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            animation: floatup 3s ease-in-out infinite;
+            white-space: nowrap;
+        }
+        .floatbadge i { font-size: 18px; }
+        .topright  { top: 8%;  right: -8%;  color: #ef4444; }
+        .topright i { color: #ef4444; }
+        .bottomleft { bottom: 8%; left: -8%; color: #3b82f6; }
+        .bottomleft i { color: #3b82f6; }
+        .topleft   { top: 8%;  left: -8%;  color: #10b981; }
+        .topleft i { color: #10b981; }
+        .bottomright { bottom: 8%; right: -8%; color: #f59e0b; }
+        .bottomright i { color: #f59e0b; }
+
+        @keyframes floatup {
+            0%, 100% { transform: translateY(0); }
+            50%       { transform: translateY(-12px); }
+        }
+
+        /* ── CONTACT ── */
+        #contactsection {
+            display: flex;
+            gap: 50px;
+            padding: 90px 60px;
+            background: linear-gradient(135deg, #e0f2fe, #bae6fd, #7dd3fc);
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .contactleft {
+            flex: 1;
+            min-width: 280px;
+            max-width: 460px;
+            position: relative;
+        }
+
+        .contactinner {
+            background: #fff;
+            border-radius: 22px;
+            box-shadow: 0 16px 50px rgba(0,0,0,0.1);
+            height: 100%;
+            min-height: 500px;
+            padding: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .contactinner img { width: 100%; height: auto; border-radius: 14px; }
+
+        .supportbadge {
+            position: absolute;
+            top: 18px; right: 18px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #fff;
+            padding: 9px 18px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .contactinfo {
+            position: absolute;
+            bottom: 22px; left: 22px; right: 22px;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(8px);
+            padding: 18px 20px;
+            border-radius: 14px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+        }
+        .contactrow { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #334155; margin-bottom: 8px; }
+        .contactrow:last-child { margin-bottom: 0; }
+        .contactrow i { font-size: 17px; color: #3b82f6; }
+
+        .contactform {
+            flex: 1;
+            min-width: 280px;
+            max-width: 480px;
+            background: #fff;
+            padding: 44px 40px;
+            border-radius: 22px;
+            box-shadow: 0 16px 50px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .contactform:hover { transform: translateY(-4px); }
+
+        .formtitle h2 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .formtitle p { font-size: 14px; color: #64748b; margin-bottom: 28px; }
+
+        .formrow { margin-bottom: 18px; }
+        .formrow label { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 7px; }
+        .formrow label i { color: #3b82f6; }
+        .formrow input, .formrow textarea {
+            width: 100%;
+            padding: 11px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 14px;
+            font-family: 'Poppins', sans-serif;
+            background: #f8fafc;
+            transition: all 0.3s;
+        }
+        .formrow input:focus, .formrow textarea:focus { border-color: #3b82f6; background: #fff; outline: none; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+        .formrow textarea { resize: vertical; min-height: 95px; }
+
+        .sendbtn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            transition: all 0.3s;
+            box-shadow: 0 8px 24px rgba(59,130,246,0.3);
+            margin-top: 6px;
+        }
+        .sendbtn:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(59,130,246,0.4); }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50%       { transform: scale(1.05); }
+        }
+
+        #reviewsection {
+            padding: 90px 60px;
+            background: linear-gradient(135deg, #ecfdf5, #d1fae5, #a7f3d0);
+            text-align: center;
+        }
+
+        .reviewtitle h2 { font-size: 32px; font-weight: 700; color: #065f46; margin-bottom: 10px; }
+        .reviewtitle p  { font-size: 16px; color: #047857; margin-bottom: 50px; }
+
+        .reviewlist {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .reviewcard {
+            background: #fff;
+            border-radius: 18px;
+            padding: 32px 28px;
+            width: 320px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+            text-align: left;
+        }
+        .reviewcard:hover { transform: translateY(-6px); box-shadow: 0 16px 36px rgba(0,0,0,0.13); }
+
+        .reviewphoto { width: 68px; height: 68px; border-radius: 50%; overflow: hidden; border: 3px solid #10b981; margin-bottom: 14px; }
+        .reviewphoto img { width: 100%; height: 100%; object-fit: cover; }
+
+        .reviewcard h3 { font-size: 17px; font-weight: 600; color: #065f46; margin-bottom: 10px; }
+        .reviewcard p  { font-size: 14px; color: #555; line-height: 1.65; margin-bottom: 14px; }
+        .stars { color: #ffb400; font-size: 16px; }
+
+
+        .sitefooter {
+            background: linear-gradient(135deg, #0c1e3d, #1e293b, #0f172a, #020617);
+            color: #f7f7f7;
+            padding: 60px 80px;
+            display: flex;
+            justify-content: space-between;
+            gap: 60px;
+            flex-wrap: wrap;
+        }
+
+        .footerleft p { font-size: 14px; margin-bottom: 6px; }
+
+        .socialicons { display: flex; gap: 14px; margin-top: 18px; }
+        .socialicons i { font-size: 20px; cursor: pointer; transition: all 0.3s; color: #ccc; }
+        .socialicons i:hover { color: #60a5fa; transform: scale(1.2); }
+
+        .footerlinks { display: flex; gap: 60px; }
+        .footerlinks h4 { font-size: 15px; font-weight: 600; color: #fff; margin-bottom: 14px; }
+        .footerlinks p  { font-size: 13px; color: #cbd5e1; cursor: pointer; margin-bottom: 8px; transition: color 0.2s; }
+        .footerlinks p:hover { color: #60a5fa; }
+
+        .copyright {
+            background: #020617;
+            text-align: center;
+            padding: 14px;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 1440px) {
+            #topnav { width: 95%; }
+            #servicecards { width: 90%; }
+            #stats { width: 95%; }
+        }
+
+        @media (max-width: 1200px) {
+            #searchbox { width: 60%; left: 50%; transform: translateX(-50%); }
+            #herosearchbtn { left: calc(50% + 200px); }
+            #stats { overflow-x: auto; }
+        }
+
+        @media (max-width: 992px) {
+            .hamburger { display: flex; }
+            #topnav { width: 95%; height: auto; padding: 16px 20px; top: 6px; flex-wrap: wrap; }
+            .navlinks { display: none; flex-direction: column; width: 100%; order: 3; padding: 12px 0 4px; gap: 6px; }
+            .navlinks.open { display: flex; }
+            .navbtns { display: none; flex-direction: row; width: 100%; order: 4; padding-bottom: 8px; }
+            .navbtns.open { display: flex; }
+            #hero { height: 460px; }
+            #hero img.herobg { height: 460px; }
+            #searchbox { width: 82%; top: 90px; }
+            #herosearchbtn { top: 96px; left: calc(50% + 180px); }
+            #getcare { bottom: 60px; left: 30px; }
+            #mainbody > h2 { font-size: 22px; }
+            #servicecards { flex-direction: column; align-items: center; width: 90%; }
+            .scard { width: 100%; max-width: 420px; }
+            #stats { width: 100%; height: auto; display: flex; flex-direction: column; position: static; gap: 14px; padding: 0 20px; margin-bottom: 50px; }
+            #div1,#div2,#div3,#div4,#div5,#div6,#div7,#div8,#div9 { position: static !important; width: 100% !important; height: auto !important; min-height: 110px; max-width: 480px; margin: 0 auto; }
+            #div7 img, #div2 img, #div8 img { width: 100%; height: auto; }
+            #smallbanner { height: 220px; }
+            #smallbanner img { height: 220px; }
+            .infocontainer, .infocontainer.flipped { flex-direction: column; }
+            .infosection { padding: 60px 30px; }
+            .floatbadge { display: none; }
+            #contactsection { padding: 60px 30px; }
+            .contactleft { max-width: 100%; }
+            .reviewcard { width: 280px; }
+            .sitefooter { padding: 50px 30px; }
+            .footerlinks { gap: 30px; flex-wrap: wrap; }
+        }
+
+        @media (max-width: 600px) {
+            #topnav { padding: 12px 16px; border-radius: 0; }
+            .logo { font-size: 22px; }
+            #hero { height: 380px; }
+            #hero img.herobg { height: 380px; }
+            #searchbox { width: 90%; top: 75px; font-size: 13px; }
+            #herosearchbtn { display: none; }
+            #getcare { bottom: 40px; font-size: 14px; padding: 12px 24px; }
+            #mainbody > h2 { font-size: 18px; }
+            .infobox h3 { font-size: 26px; }
+            .reviewlist { flex-direction: column; align-items: center; }
+            .reviewcard { width: 100%; max-width: 380px; }
+            .sitefooter { flex-direction: column; gap: 30px; padding: 40px 20px; }
+            .footerlinks { flex-direction: column; gap: 24px; }
+            .contactform { padding: 30px 22px; }
+            #contactsection { padding: 50px 20px; }
+            .btn-signin, .btn-register { padding: 10px 20px; font-size: 14px; }
+        }
+          html { scroll-behavior: smooth; }
+        body { overflow-x: hidden; background: #fff; }
+    </style>
+</head>
+<body>
+
+<div id="topSection"></div>
+<div id="topnav">
+    <h1 class="logo">CARE<span>VO</span></h1>
+    <ul class="navlinks">
+        <li><a href="#topSection">Home</a></li>
+        <li><a href="#connectSection">Individuals</a></li>
+        <li><a href="#doctorsSection">Clinicians</a></li>
+        <li><a href="#contactsection">Contact Us</a></li>
+    </ul>
+    <div class="navbtns">
+        <a href="login.html" class="btn-signin">Sign In <i class="bi bi-box-arrow-in-right"></i></a>
+        <a href="register.html" class="btn-register">Register</a>
+    </div>
+    <button id="hamburger" class="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+    </button>
+</div>
+
+
+<div id="hero">
+    <img src="projectimages/banner1.jpg" alt="Hero" class="herobg">
+   
+    <a href="about.html" id="getcare">Get Care Now <i class="bi bi-arrow-right"></i></a>
+</div>
+
+
+<div id="mainbody">
+    <h2>Find the right doctor at the right hospital.<br>Book your appointment in minutes.</h2>
+
+    
+    <div id="servicecards">
+        <div class="scard">
+            <img src="projectimages/book.png" alt="Booking">
+            <div class="scard-text">
+                <h3>Book an Appointment</h3>
+                <p>Choose a doctor, pick a hospital, select your time slot and confirm. Simple and quick.</p>
+            </div>
+        </div>
+        <div class="scard">
+            <img src="projectimages/mid.png" alt="Hospital">
+            <div class="scard-text">
+                <h3>Choose Your Hospital</h3>
+                <p>Browse doctors across multiple hospitals. Pick the one you are most comfortable with.</p>
+            </div>
+        </div>
+        <div class="scard">
+            <img src="projectimages/nearyou.png" alt="Near You">
+            <div class="scard-text">
+                <h3>Find a Doctor Best For You</h3>
+                <p>Filter by location, specialty or hospital to find trusted care close to home.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="aboutsection">
+        <h4>"Your Health, Your Choice"</h4>
+        <p>CAREVO makes it easy to find the right doctor at any hospital you trust. Search, book, and manage all your appointments from one place with no waiting, no queues.</p>
+        <a href="about.html" class="aboutbtn">About Us</a>
+    </div>
+
+    <div id="stats">
+        <div id="div1">
+            <h1 style="margin:24px 0 6px 28px; font-size:42px; color:green;">#1</h1>
+            <h5 style="margin-left:28px; color:#333; font-size:15px;">Book your doctor through CAREVO.</h5>
+            <img src="projectimages/box1.png" style="width:100%; max-width:290px; margin-top:8px; display:block;">
+        </div>
+        <div id="div2">
+            <img src="projectimages/boxside2.jpg">
+        </div>
+        <div id="div3">
+            <h1 style="margin:22px 0 4px 28px; font-size:40px; color:rgb(178,31,159);">20+</h1>
+            <h5 style="margin-left:28px; color:#333; font-size:14px;">Hospitals and clinics on board.</h5>
+        </div>
+        <div id="div4">
+            <h1 style="margin:22px 0 4px 28px; font-size:40px; color:teal;">24/7</h1>
+            <h5 style="margin-left:28px; color:#333; font-size:14px;">Book anytime, day or night.</h5>
+        </div>
+        <div id="div5">
+            <h1 style="margin:22px 0 4px 28px; font-size:36px; color:teal;">5 Min</h1>
+            <h5 style="margin-left:28px; color:#333; font-size:14px;">Average booking time.</h5>
+        </div>
+        <div id="div6">
+            <h1 style="margin:22px 0 4px 28px; font-size:36px; color:teal;">10K+</h1>
+            <h5 style="margin-left:28px; color:#333; font-size:14px;">Patients already on CAREVO.</h5>
+        </div>
+        <div id="div7">
+            <img src="projectimages/boxbig.jpg">
+        </div>
+        <div id="div8">
+            <img src="projectimages/boxside.jpg">
+        </div>
+        <div id="div9">
+            <h1 style="margin:24px 0 4px 28px; font-size:40px; color:green;">98%</h1>
+            <h5 style="margin-left:28px; color:#333; font-size:14px;">Secure information.</h5>
+            <h5 style="margin-left:28px; margin-top:4px; color:#555; font-size:13px; font-weight:400;">Your info stays private, always.</h5>
+            <img src="projectimages/boxlast.png" style="width:210px; display:block; margin:10px auto 0;">
+        </div>
+    </div>
+
+   
+    <div id="smallbanner">
+        <img src="projectimages/smallbanner.jpg" alt="Banner">
+    </div>
+
+   
+    <div class="infosection" id="connectSection">
+        <div class="infocontainer">
+            <div class="infobox">
+                <div class="infobadge">For Patients</div>
+                <h3>Connect With Us</h3>
+                <p class="infodesc">Book a doctor at any hospital you prefer, manage your appointments, and keep your health records in one safe place.</p>
+                <div class="featurelist">
+                    <div class="fitem">
+                        <div class="ficon"><i class="bi bi-calendar-check"></i></div>
+                        <div>
+                            <h4>Easy Booking</h4>
+                            <p>Find a doctor and book a slot at your preferred hospital in seconds</p>
+                        </div>
+                    </div>
+                    <div class="fitem">
+                        <div class="ficon"><i class="bi bi-hospital"></i></div>
+                        <div>
+                            <h4>Pick Your Hospital</h4>
+                            <p>Choose from a wide range of hospitals and clinics you already trust</p>
+                        </div>
+                    </div>
+                    <div class="fitem">
+                        <div class="ficon"><i class="bi bi-shield-check"></i></div>
+                        <div>
+                            <h4>Secure Records</h4>
+                            <p>Your health data and booking history are kept safe and private</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="actionbtns">
+                    <a href="register.html" class="btnmain">Get Started <i class="bi bi-arrow-right"></i></a>
+                    <a href="about.html" class="btnoutline">Learn More</a>
+                </div>
+            </div>
+            <div class="imgside">
+                <div class="imgwrap">
+                    <div class="floatbadge topright">
+                        <i class="bi bi-heart-pulse-fill"></i>
+                        <span>Health Tracking</span>
+                    </div>
+                    <div class="floatbadge bottomleft">
+                        <i class="bi bi-calendar2-check-fill"></i>
+                        <span>Easy Booking</span>
+                    </div>
+                    <img src="projectimages/end.png" alt="Connect with us">
+                </div>
+            </div>
+        </div>
+    </div>
+
+   
+    <div class="infosection doctors" id="doctorsSection">
+        <div class="infocontainer flipped">
+            <div class="imgside">
+                <div class="imgwrap">
+                    <div class="floatbadge topleft">
+                        <i class="bi bi-people-fill"></i>
+                        <span>2000+ Patients</span>
+                    </div>
+                    <div class="floatbadge bottomright">
+                        <i class="bi bi-star-fill"></i>
+                        <span>4.9 Rating</span>
+                    </div>
+                    <img src="projectimages/joinsus.png" alt="Join our team">
+                </div>
+            </div>
+            <div class="infobox">
+                <div class="infobadge pink">For Clinicians</div>
+                <h3>Join Our Network</h3>
+                <p class="infodesc">List yourself on CAREVO so patients can find and book you easily. Manage your schedule and grow your practice without extra effort.</p>
+                <div class="featurelist">
+                    <div class="fitem">
+                        <div class="ficon pink"><i class="bi bi-hospital"></i></div>
+                        <div>
+                            <h4>Verified Network</h4>
+                            <p>Join a community of certified and trusted healthcare professionals</p>
+                        </div>
+                    </div>
+                    <div class="fitem">
+                        <div class="ficon pink"><i class="bi bi-laptop"></i></div>
+                        <div>
+                            <h4>Smart Scheduling</h4>
+                            <p>Manage your calendar and patient appointments from one dashboard</p>
+                        </div>
+                    </div>
+                    <div class="fitem">
+                        <div class="ficon pink"><i class="bi bi-graph-up-arrow"></i></div>
+                        <div>
+                            <h4>Grow Your Practice</h4>
+                            <p>More patients discover you online and book without calling your clinic</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="actionbtns">
+                    <a href="register.html" class="btnmain pink">Join Network <i class="bi bi-arrow-right"></i></a>
+                    <a href="about.html" class="btnoutline">Learn More</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!--
+<div id="contactsection">
+    <div class="contactleft">
+        <div class="contactinner">
+            <div class="supportbadge">
+                <i class="bi bi-headset"></i>
+                <span>We are here to help</span>
+            </div>
+            <img src="projectimages/carevo.png" alt="Support">
+            <div class="contactinfo">
+                <div class="contactrow">
+                    <i class="bi bi-telephone-fill"></i>
+                    <span>+977-9803454123</span>
+                </div>
+                <div class="contactrow">
+                    <i class="bi bi-envelope-fill"></i>
+                    <span>hello@carevo.com</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form class="contactform">
+        <div class="formtitle">
+            <h2>Get In Touch</h2>
+            <p>Questions about finding a doctor or booking? We are happy to help.</p>
+        </div>
+        <div class="formrow">
+            <label for="fullname"><i class="bi bi-person"></i> Full Name</label>
+            <input type="text" id="fullname" placeholder="Your name" required>
+        </div>
+        <div class="formrow">
+            <label for="email"><i class="bi bi-envelope"></i> Email</label>
+            <input type="email" id="email" placeholder="Your email" required>
+        </div>
+        <div class="formrow">
+            <label for="subject"><i class="bi bi-chat-left-text"></i> Subject</label>
+            <input type="text" id="subject" placeholder="What is this about?" required>
+        </div>
+        <div class="formrow">
+            <label for="message"><i class="bi bi-pencil"></i> Message</label>
+            <textarea id="message" rows="4" placeholder="Tell us more..." required></textarea>
+        </div>
+        <button type="submit" class="sendbtn">
+            Send Message <i class="bi bi-send-fill"></i>
+        </button>
+    </form>
+</div>-->
+
+
+<section id="reviewsection">
+    <div class="reviewtitle">
+        <h2>What Patients Are Saying</h2>
+        <p>Real stories from people who book their doctors through CAREVO.</p>
+    </div>
+    <div class="reviewlist">
+        <div class="reviewcard">
+            <div class="reviewphoto"><img src="projectimages/r1.jpg" alt="Saira Thapa"></div>
+            <h3>Saira Thapa</h3>
+            <p>I used to spend so much time calling clinics just to find a free slot. But with CAREVO I just pick the hospital I want and my appointment is confirmed in minutes.</p>
+            <div class="stars">
+                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                <i class="bi bi-star"></i>
+            </div>
+        </div>
+        <div class="reviewcard">
+            <div class="reviewphoto"><img src="projectimages/r2.jpg" alt="Aryan Sharma"></div>
+            <h3>Aryan Sharma</h3>
+            <p>Being able to choose the hospital is what I love most. I book directly with my doctor at his clinic. No more showing up and being told he is not available today.</p>
+            <div class="stars">
+                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-half"></i>
+            </div>
+        </div>
+        <div class="reviewcard">
+            <div class="reviewphoto"><img src="projectimages/r3.jpg" alt="Zoya Shrestha"></div>
+            <h3>Zoya Shrestha</h3>
+            <p>Booking a doctor used to feel like a chore. Now I search, pick a slot that fits my day and I am done. CAREVO has made going to the doctor completely stress free.</p>
+            <div class="stars">
+                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<footer class="sitefooter">
+    <div class="footerleft">
+        <p>+977-9800000111</p>
+        <p>admin@carevo.com</p>
+        <div class="socialicons">
+            <i class="bi bi-facebook"></i>
+            <i class="bi bi-instagram"></i>
+            <i class="bi bi-linkedin"></i>
+            <i class="bi bi-youtube"></i>
+        </div>
+    </div>
+    <div class="footerlinks">
+        <div>
+            <h4>Company</h4>
+            <p>About Us</p>
+            <p>Contact Us</p>
+            <p>Terms of Use</p>
+        </div>
+        <div>
+            <h4>Services</h4>
+            <p>Appointment Booking</p>
+            <p>Find a Doctor</p>
+            <p>Ambulances</p>
+        </div>
+        <div>
+            <h4>Explore</h4>
+            <p>Hospitals</p>
+            <p>Clinics</p>
+            <p>Doctors</p>
+        </div>
+    </div>
+</footer>
+<div class="copyright">Copyright &copy; 2026, CAREVO. All rights reserved.</div>
+
+<script>
+    // Stats hover
+    var boxes = [
+        { id:'div1', w:'290px', h:'390px', bg:'#071e55', html:'<h2 style="margin:110px auto 0;text-align:center;color:#f3f3f3;font-size:26px;font-family:Poppins,sans-serif;">Trusted by<br>Thousands</h2><p style="color:#cce;text-align:center;padding:10px 20px 0;font-size:14px;">Patients booking doctors on CAREVO daily</p>' },
+        { id:'div2', w:'290px', h:'260px', bg:'#2046a1', html:'<h2 style="margin:70px auto 0;text-align:center;color:#f3f3f3;font-size:22px;font-family:Poppins,sans-serif;">Quality Care<br>Guaranteed</h2><p style="color:#cce;text-align:center;padding:10px 14px 0;font-size:13px;">Every doctor verified and reviewed</p>' },
+        { id:'div3', w:'290px', h:'190px', bg:'#396368', html:'<h2 style="margin:52px auto 0;text-align:center;color:#f3f3f3;font-size:20px;font-family:Poppins,sans-serif;">Growing Network</h2><p style="color:#cde;text-align:center;padding:8px 14px 0;font-size:12px;">New hospitals joining every week</p>' },
+        { id:'div4', w:'290px', h:'190px', bg:'#396368', html:'<h2 style="margin:52px auto 0;text-align:center;color:#f3f3f3;font-size:20px;font-family:Poppins,sans-serif;">Always Available</h2><p style="color:#cde;text-align:center;padding:8px 14px 0;font-size:12px;">Book appointments day or night</p>' },
+        { id:'div5', w:'290px', h:'190px', bg:'#396368', html:'<h2 style="margin:52px auto 0;text-align:center;color:#f3f3f3;font-size:20px;font-family:Poppins,sans-serif;">Quick and Simple</h2><p style="color:#cde;text-align:center;padding:8px 14px 0;font-size:12px;">Book your doctor in under 5 minutes</p>' },
+        { id:'div6', w:'290px', h:'190px', bg:'#396368', html:'<h2 style="margin:52px auto 0;text-align:center;color:#f3f3f3;font-size:20px;font-family:Poppins,sans-serif;">Rising Community</h2><p style="color:#cde;text-align:center;padding:8px 14px 0;font-size:12px;">10,000 patients already on board</p>' },
+        { id:'div7', w:'590px', h:'260px', bg:'#1e40af', html:'<h2 style="margin:80px auto 0;text-align:center;color:#f3f3f3;font-size:26px;font-family:Poppins,sans-serif;">All Your Appointments<br>In One Place</h2><p style="color:#cce;text-align:center;padding:10px 30px 0;font-size:14px;">Manage every booking from one easy dashboard</p>' },
+        { id:'div8', w:'290px', h:'260px', bg:'#2046a1', html:'<h2 style="margin:70px auto 0;text-align:center;color:#f3f3f3;font-size:22px;font-family:Poppins,sans-serif;">Verified Doctors</h2><p style="color:#cce;text-align:center;padding:10px 14px 0;font-size:13px;">Certified and reviewed by real patients</p>' },
+        { id:'div9', w:'290px', h:'390px', bg:'#071e55', html:'<h2 style="margin:110px auto 0;text-align:center;color:#f3f3f3;font-size:26px;font-family:Poppins,sans-serif;">Your Privacy<br>Matters</h2><p style="color:#cce;text-align:center;padding:10px 20px 0;font-size:14px;">Bank level encryption keeps your data safe</p>' }
+    ];
+
+    boxes.forEach(function(box) {
+        var el = document.getElementById(box.id);
+        if (!el) return;
+        var saved = { w: el.style.width, h: el.style.height, bg: el.style.backgroundColor, html: el.innerHTML };
+        var cs = window.getComputedStyle(el);
+        saved.w = cs.width; saved.h = cs.height; saved.bg = cs.backgroundColor;
+        el.addEventListener('mouseover', function() {
+            el.style.width = box.w; el.style.height = box.h;
+            el.style.backgroundColor = box.bg; el.innerHTML = box.html;
+        });
+        el.addEventListener('mouseout', function() {
+            el.style.width = saved.w; el.style.height = saved.h;
+            el.style.backgroundColor = saved.bg; el.innerHTML = saved.html;
+        });
+    });
+
+    // Nav active
+    document.querySelectorAll('.navlinks li').forEach(function(li) {
+        li.addEventListener('click', function() {
+            document.querySelectorAll('.navlinks li').forEach(function(i) { i.classList.remove('active'); });
+            li.classList.add('active');
+        });
+    });
+
+   
+    var burger = document.getElementById('hamburger');
+    burger.addEventListener('click', function() {
+        burger.classList.toggle('open');
+        document.querySelector('.navlinks').classList.toggle('open');
+        document.querySelector('.navbtns').classList.toggle('open');
+    });
+</script>
+</body>
+</html>
